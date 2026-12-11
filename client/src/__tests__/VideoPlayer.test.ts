@@ -228,11 +228,29 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
       expect(screen.getByTitle('Step forwards')).toBeInTheDocument();
     });
 
-    it('should render progress bar', () => {
+    it('renders the position as a slider with a handle, reachable by keyboard', () => {
       render(VideoPlayer, { props: { src: 'test-video.mp4' } });
 
-      const progress = document.querySelector('progress');
-      expect(progress).toBeInTheDocument();
+      const seek = screen.getByRole('slider', { name: 'Position' }) as HTMLInputElement;
+      expect(seek.type).toBe('range');
+      expect(seek.tabIndex).not.toBe(-1);
+    });
+
+    it('jumps to the tapped spot on touch screens (iOS range inputs do not)', async () => {
+      const { component } = render(VideoPlayer, { props: { src: 'test-video.mp4' } });
+      const seek = screen.getByRole('slider', { name: 'Position' }) as HTMLInputElement;
+      seek.getBoundingClientRect = () => ({ left: 0, right: 200, width: 200, top: 0, bottom: 28, height: 28 } as DOMRect);
+
+      seek.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 150, pointerType: 'touch' }));
+      await vi.waitFor(() => expect(component.getCurTime()).toBeCloseTo(90, 0));
+    });
+
+    it('seeks to where the slider is moved, with mouse, touch or keys alike', async () => {
+      const { component } = render(VideoPlayer, { props: { src: 'test-video.mp4' } });
+
+      const seek = screen.getByRole('slider', { name: 'Position' }) as HTMLInputElement;
+      await fireEvent.input(seek, { target: { value: '0.5' } });
+      await vi.waitFor(() => expect(component.getCurTime()).toBeCloseTo(60, 0));
     });
 
     it('should render volume controls', () => {
@@ -481,13 +499,9 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
     it('should calculate progress bar value correctly with test duration', () => {
       render(VideoPlayer, { props: { src: 'test-video.mp4' } });
       
-      // Find the progress bar
-      const progress = document.querySelector('progress');
-      expect(progress).toBeInTheDocument();
-      
-      // In test environment with fallback duration, progress should be calculable
-      // Initial time is 0, so progress should be 0
-      expect(progress?.value).toBe(0);
+      // Initial time is 0, so the slider starts at 0
+      const seek = screen.getByRole('slider', { name: 'Position' }) as HTMLInputElement;
+      expect(Number(seek.value)).toBe(0);
     });
 
     it('should display formatted duration in UI', () => {
@@ -499,30 +513,6 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
       expect(durationDisplay).toBeInTheDocument();
       expect(durationDisplay?.textContent).not.toBe('');
       expect(durationDisplay?.textContent).not.toContain('NaN');
-    });
-
-    it('should handle mouse seeking calculations with test duration', () => {
-      const { component } = render(VideoPlayer, { props: { src: 'test-video.mp4' } });
-      
-      // Mock a mouse event on the progress bar
-      const progress = document.querySelector('progress');
-      expect(progress).toBeInTheDocument();
-      
-      // Create a mock mouse event
-      const mockEvent = new MouseEvent('mousedown', {
-        clientX: 50, // Simulate click at position
-        buttons: 1   // Left mouse button
-      });
-      
-      // Mock getBoundingClientRect for the progress bar
-      Object.defineProperty(progress, 'getBoundingClientRect', {
-        value: () => ({ left: 0, right: 100, width: 100 }),
-        writable: true
-      });
-      
-      expect(() => {
-        progress?.dispatchEvent(mockEvent);
-      }).not.toThrow();
     });
 
     it('should handle comment timeline pin positioning', () => {
@@ -556,8 +546,8 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
       
       // Test 0% progress (initial state)
       video.currentTime = 0;
-      const progress0 = document.querySelector('progress');
-      expect(progress0?.value).toBe(0);
+      const seek0 = screen.getByRole('slider', { name: 'Position' }) as HTMLInputElement;
+      expect(Number(seek0.value)).toBe(0);
       
       // Test 25% progress (30 seconds of 120 second duration)
       video.currentTime = 30;
@@ -575,49 +565,14 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
       // Progress should be 120/120 = 1.0
     });
 
-    it('should handle mouse seeking to specific time positions', () => {
+    it('seeks to several slider positions in turn', async () => {
       const { component } = render(VideoPlayer, { props: { src: 'test-video.mp4' } });
-      
-      const progress = document.querySelector('progress') as HTMLProgressElement;
-      expect(progress).toBeInTheDocument();
-      
-      // Mock getBoundingClientRect for consistent positioning
-      Object.defineProperty(progress, 'getBoundingClientRect', {
-        value: () => ({ left: 0, right: 200, width: 200 }),
-        writable: true
-      });
-      
-      const video = document.querySelector('video') as HTMLVideoElement;
-      
-      // Test seeking to 25% (should be 30 seconds of 120)
-      const seekEvent25 = new MouseEvent('mousedown', {
-        clientX: 50, // 50 of 200 = 25%
-        buttons: 1
-      });
-      
-      expect(() => {
-        progress.dispatchEvent(seekEvent25);
-      }).not.toThrow();
-      
-      // Test seeking to 50% (should be 60 seconds)
-      const seekEvent50 = new MouseEvent('mousedown', {
-        clientX: 100, // 100 of 200 = 50%
-        buttons: 1
-      });
-      
-      expect(() => {
-        progress.dispatchEvent(seekEvent50);
-      }).not.toThrow();
-      
-      // Test seeking to 75% (should be 90 seconds)
-      const seekEvent75 = new MouseEvent('mousedown', {
-        clientX: 150, // 150 of 200 = 75%
-        buttons: 1
-      });
-      
-      expect(() => {
-        progress.dispatchEvent(seekEvent75);
-      }).not.toThrow();
+      const seek = screen.getByRole('slider', { name: 'Position' }) as HTMLInputElement;
+
+      for (const [frac, sec] of [['0.25', 30], ['0.75', 90], ['0', 0], ['1', 120]] as const) {
+        await fireEvent.input(seek, { target: { value: frac } });
+        await vi.waitFor(() => expect(component.getCurTime()).toBeCloseTo(sec, 0));
+      }
     });
 
     it('should position comment pins at correct percentages', () => {

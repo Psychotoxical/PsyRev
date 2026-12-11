@@ -1,7 +1,7 @@
 /**
  * Reproduces the "player gets stuck after scrubbing" bug:
  *
- * handleMove() (progress bar scrub) awaits videoDecoder.seekToTime() and only
+ * seekToFraction() (position slider scrub) awaits videoDecoder.seekToTime() and only
  * afterwards writes `time` and `paused = true`. When the seek resolves late
  * (e.g. Mediabunny decode queue), those stale writes land AFTER the user has
  * restarted playback. The `paused = true` write makes Svelte's bind:paused
@@ -114,11 +114,10 @@ describe('VideoPlayer scrub/play race', () => {
     await flushAsync();
     expect(media.isMediaPaused()).toBe(false);
 
-    // 2. Scrub the progress bar while playing: pauses the video and starts
+    // 2. Scrub the position slider while playing: pauses the video and starts
     //    a decoder seek that stays pending (slow decode)
-    const progress = document.querySelector('progress') as HTMLProgressElement;
-    progress.getBoundingClientRect = () => ({ left: 0, right: 100 } as DOMRect);
-    await fireEvent.mouseMove(progress, { buttons: 1, clientX: 50 });
+    const seek = document.querySelector('input.seek') as HTMLInputElement;
+    await fireEvent.input(seek, { target: { value: '0.5' } });
     await flushAsync();
     expect(media.isMediaPaused()).toBe(true);
     expect(pendingSeeks.length).toBe(1);

@@ -64,6 +64,22 @@ class DbSharedFolder(Base):
     folder: Mapped[DbFolder] = relationship("DbFolder", foreign_keys=[folder_id])
 
 
+class DbFolderGrant(Base):
+    """
+    Read access to a folder (and everything below it) for one named account.
+    Unlike DbSharedFolder (anonymous link), a grant is tied to a logged-in user.
+    """
+    __tablename__ = "bf_folder_grants"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    folder_id: Mapped[int] = mapped_column(ForeignKey("bf_folders.id", ondelete="CASCADE", onupdate="CASCADE"))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE", onupdate="CASCADE"))
+    created: Mapped[datetime] = mapped_column(insert_default=sqlalchemy.func.now())
+
+    folder: Mapped[DbFolder] = relationship("DbFolder", foreign_keys=[folder_id])
+
+    __table_args__ = (sqlalchemy.UniqueConstraint("folder_id", "user_id", name="bf_folder_grants_folder_user"),)
+
+
 class DbSchemaMigrations(Base):
     __tablename__ = "__bf_schema_migrations"
     version: Mapped[str] = mapped_column(primary_key=True)

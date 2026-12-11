@@ -12,13 +12,24 @@ import { t, initLocale, locale, currentLocale } from './i18n';
 
 import CommentCard from './lib/player_view/CommentCard.svelte'
 import SubtitleCard from './lib/player_view/SubtitleCard.svelte';
-import NavBar from './lib/NavBar.svelte'
+import AppShell from './lib/shell/AppShell.svelte';
+import VideoHeader from './lib/player_view/VideoHeader.svelte';
+import AccountView from './lib/account/AccountView.svelte';
+import ProfileCard from './lib/account/ProfileCard.svelte';
+import UsersView from './lib/admin/UsersView.svelte';
+import ShareSheet from './lib/share/ShareSheet.svelte';
+import { grantsFor, canShare } from './lib/share/grants';
+import { viewFromUrl, urlForView, showsFolderPage, GRANTED_PAGE_ID, type View } from './lib/shell/nav';
+import { APP_NAME } from './lib/brand';
 import CommentInput from './lib/player_view/CommentInput.svelte';
+import CommentPanel from './lib/player_view/CommentPanel.svelte';
 import UserMessage from './lib/UserMessage.svelte';
 import FileUpload from './lib/asset_browser/FileUpload.svelte';
 import VideoPlayer from './lib/player_view/VideoPlayer.svelte';
 import {folderItemsToIDs, type VideoListDefItem} from "@/lib/asset_browser/types";
 import FolderListing from './lib/asset_browser/FolderListing.svelte';
+import FolderHeader from './lib/asset_browser/FolderHeader.svelte';
+import { parseBreadcrumbs, withSharedRoot, SHARED_ROOT_CRUMB_ID } from './lib/asset_browser/folderPage';
 import LocalStorageCookies from './cookies';
 import RawHtmlItem from './lib/asset_browser/RawHtmlItem.svelte';
 import { indentCommentTree, countTimedRootComments, type CommentSortMode } from '@/lib/commentTree';
@@ -354,6 +365,12 @@ async function onSubtitleUpdate(e: any) {
 function popHistoryState(e: PopStateEvent) {
     console.debug("popHistoryState called. e.state=", e.state);
 
+    curView = viewFromUrl(window.location.search);
+    if (curView === 'users' || curView === 'account') {
+        closePlayerIfOpen();
+        return;
+    }
+
     // If state is present, use it
     if (e.state) {
         if (e.state.mediaFileId) {
@@ -393,7 +410,7 @@ const prevCollabId = $collabId;
 
 const urlParams = new URLSearchParams(window.location.search);
 urlParams.forEach((value, key) => {
-    if (key != "vid" && key != "collab" && key != "p") {
+    if (key != "vid" && key != "collab" && key != "p" && key != "view") {
         console.error("Got UNKNOWN URL parameter: '" + key + "'. Value= " + value);
         acts.add({mode: 'warn', message: "Unknown URL parameter: '" + key + "'", lifetime: 5});
     }
@@ -438,7 +455,54 @@ $effect(() => {
     }
 });
 
-if ($mediaFileId && $collabId)
+// Top-level place of the app shell (folders, shared with me, users, account)
+const initialView: View = viewFromUrl(window.location.search);
+let curView: View = $state(initialView);
+
+// Folder whose account access is being edited in the share sheet
+let shareTarget = $state<{ folderId: number; title: string; granted: string[] } | null>(null);
+
+function openShareSheet(folderId: number, title: string, listingData: Record<string, string> | undefined) {
+    shareTarget = { folderId, title, granted: grantsFor(listingData, folderId) };
+}
+
+// Folder popup "Share with accounts" (organizer action) opens the same sheet
+function onShareAccountsEvent(e: Event) {
+    const d = (e as CustomEvent).detail ?? {};
+    if (typeof d.folderId === 'number') openShareSheet(d.folderId, String(d.title ?? ''), d.listingData);
+}
+$effect(() => {
+    window.addEventListener('psyrev:share-accounts', onShareAccountsEvent);
+    return () => window.removeEventListener('psyrev:share-accounts', onShareAccountsEvent);
+});
+// Folder page to return to when the player is closed
+let lastPageId: string | null = $curPageId;
+
+function onNavigate(v: View) {
+    closePlayerIfOpen();
+    curView = v;
+    if (v === 'users' || v === 'account') {
+        history.pushState({view: v}, '', urlForView(v));
+        document.title = APP_NAME;
+        return;
+    }
+    const pageId = v === 'granted' ? GRANTED_PAGE_ID : null;
+    history.pushState({pageId}, '', urlForView(v));
+    $curPageId = pageId;
+    wsEmit({openNavigationPage: {pageId: pageId ?? undefined}});
+}
+
+function closeVideo() {
+    closePlayerIfOpen();
+    const pageId = lastPageId;
+    history.pushState({pageId}, '', pageId ? `/?p=${encodeURIComponent(pageId)}` : '/');
+    $curPageId = pageId;
+    wsEmit({openNavigationPage: {pageId: pageId ?? undefined}});
+}
+
+if (initialView === 'users' || initialView === 'account')
+    history.replaceState({view: initialView}, '', urlForView(initialView));
+else if ($mediaFileId && $collabId)
     history.replaceState({mediaFileId: $mediaFileId}, '', `/?vid=${$mediaFileId}&collab=${$collabId}${urlHash}`);
 else if ($mediaFileId)
     history.replaceState({mediaFileId: $mediaFileId}, '', `/?vid=${$mediaFileId}${urlHash}`);
@@ -449,6 +513,19 @@ else
 
 
 let uploadUrl: string = $state("");
+let curPageTitle: string = $state("");
+let uploaders: Record<number, { openPicker: () => void }> = $state({});
+
+function openFolderById(id: number) {
+    if (id === SHARED_ROOT_CRUMB_ID) { onNavigate('granted'); return; }
+    wsEmit({ organizerCmd: { cmd: "open_folder", args: JSON.stringify({ id }) } });
+}
+
+function runListAction(actionId: string, listingData: StringMap) {
+    const action = $serverDefinedActions[actionId];
+    if (!action) { console.error("List action not defined:", actionId); return; }
+    onMediaFileListPopupAction({ detail: { action, items: [], listingData } });
+}
 
 
 // -------------------------------------------------------------
@@ -774,20 +851,25 @@ function connectWebsocketAfterAuthCheck(ws_url: string)
                 const newPageId = cmd.showPage.pageId ?? null;  // turn undefined into null
                 console.debug("showPage. newPageId=", newPageId, "$curPageId=", $curPageId);
 
-                // Record page ID in browser history
-                if (newPageId !== $curPageId) {   // Changed id looks like a new page to user
+                // Record page ID in browser history (not while users or account is shown)
+                const followPage = showsFolderPage(curView);
+                if (followPage && newPageId !== $curPageId) {   // Changed id looks like a new page to user
                     if (newPageId !== null) {
                         console.debug("[Browser history] Pushing new page state: ", newPageId);
                         history.pushState({pageId: newPageId}, '', `/?p=${encodeURIComponent(newPageId)}`);
-                        document.title = "Clapshot - " + (cmd.showPage.pageTitle ?? newPageId);
                     } else {
                         console.debug("[Browser history] Pushing empty state (default page)");
                         history.pushState({pageId: null}, '', './');
-                        document.title = "Clapshot - Home";
                     }
                 }
+                if (followPage)
+                    document.title = cmd.showPage.pageTitle ? `${APP_NAME} – ${cmd.showPage.pageTitle}` : APP_NAME;
 
                 $curPageId = newPageId;
+                lastPageId = newPageId;
+                curPageTitle = cmd.showPage.pageTitle ?? "";
+                if (curView === 'folders' || curView === 'granted')
+                    curView = newPageId && viewFromUrl(`?p=${newPageId}`) === 'granted' ? 'granted' : 'folders';
                 $playerHeaderHtml = null;  // showing a folder view => drop any player header HTML
                 closePlayerIfOpen();  // No-op if no video is open
                 $curPageItems = [...cmd.showPage.pageItems];  // force svelte to re-render
@@ -873,7 +955,7 @@ function connectWebsocketAfterAuthCheck(ws_url: string)
                             console.debug("[Browser history] In-player switch, replacing media file state: ", v.id);
                             history.replaceState({mediaFileId: v.id}, '', `/?vid=${v.id}`);
                         }
-                        document.title = "Clapshot - " + (v.title ?? v.id);
+                        document.title = `${APP_NAME} – ${v.title ?? v.id}`;
                     }
 
                     $mediaFileId = v.id;
@@ -1047,86 +1129,84 @@ function onMediaFileListPopupAction(e: { detail: { action: Proto3.ActionDef, ite
 
 <svelte:window onpopstate={popHistoryState}/>
 
-<main>
-    <span id="popup-container"></span>
-    <div class="flex flex-col bg-[#101016] w-screen h-screen {debugLayout?'border-2 border-yellow-300':''}">
-        <div class="flex-none w-full"><NavBar onbasicauthlogout={basicAuthLogout} onaddcomments={onAddCommentsBulk}/></div>
-        <div class="flex-grow w-full overflow-auto {debugLayout?'border-2 border-cyan-300':''}">
+<span id="popup-container"></span>
+<AppShell
+    view={curView}
+    isAdmin={$curUserIsAdmin}
+    displayName={$curUsername ?? ''}
+    onnavigate={onNavigate}
+    immersive={curView !== 'account' && curView !== 'users' && !!($mediaFileId && $curVideo)}
+>
+    <div class="flex flex-col h-full w-full {debugLayout?'border-2 border-cyan-300':''}">
             <Notifications />
 
-        {#if !uiConnectedState}
+        {#if curView === 'account'}
 
-        <!-- ========== "connecting" spinner ============= -->
-        <div transition:fade class="w-full h-full text-5xl text-slate-600 align-middle text-center">
-            <h1 class="m-16" style="font-family: 'Yanone Kaffeesatz', sans-serif;">
-                {$t("Connecting server...")}
-            </h1>
-            <div class="fa-2x block">
-                <i class="fas fa-spinner connecting-spinner"></i>
-            </div>
-            <div class="m-16 text-xs">
-                {#if $connectionErrors.length > 0}
-                    <details class="connection-errors">
-                        <summary class="connection-errors cursor-pointer text-slate-600">{$t("View connection errors")}</summary>
-                        <ul>
-                            {#each $connectionErrors as ce}
-                            <li><code>{ce}</code></li>
-                            {/each}
-                        </ul>
-                        <p class="m-4 text-sm"><em>{$t("See browser JS console for more details.")}</em></p>
-                    </details>
-                {/if}
-            </div>
+        <AccountView displayName={$curUsername ?? ''}>
+            {#snippet profile()}<ProfileCard />{/snippet}
+        </AccountView>
+
+        {:else if curView === 'users'}
+
+        <UsersView meUsername={$curUserId ?? ''} onaccountdeleted={(user_id) => wsEmit({ organizerCmd: { cmd: 'drop_account_grants', args: JSON.stringify({ user_id }) } })} />
+
+        {:else if !uiConnectedState}
+
+        <!-- ========== "connecting" state ============= -->
+        <div class="connecting" role="status">
+            <span class="connecting-dot" aria-hidden="true"></span>
+            <p>{$t("Connecting...")}</p>
+            {#if $connectionErrors.length > 0}
+                <details class="connection-errors">
+                    <summary>{$t("Details")}</summary>
+                    <ul>
+                        {#each $connectionErrors as ce}
+                        <li><code>{ce}</code></li>
+                        {/each}
+                    </ul>
+                </details>
+            {/if}
         </div>
 
         {:else if $mediaFileId && $curVideo && $curVideo.playbackUrl}
 
         <!-- ========== video review widgets ============= -->
-        <div transition:slide class="flex h-full w-full {debugLayout?'border-2 border-blue-700':''}">
-
-            <div transition:slide class="flex-1 flex flex-col {debugLayout?'border-2 border-purple-600':''}">
-                <div class="flex-1 bg-cyan-900">
-                    <VideoPlayer
-                        bind:this={videoPlayer} src={$curVideo.playbackUrl}
-                        onseeked={onPlayerSeeked}
-                        oncollabreport={onCollabReport}
-                        oncommentpinclicked={activateComment}
-                        onuploadsubtitles={onUploadSubtitles}
-                        onchangesubtitle={onSubtitleChange}
-                    />
-                </div>
-                <div class="flex-none w-full p-2 {debugLayout?'border-2 border-green-500':''}">
-                    <CommentInput bind:this={commentInput} onbuttonclicked={onCommentInputButton} />
-                </div>
+        <VideoHeader onback={closeVideo} onaddcomments={onAddCommentsBulk} />
+        <div class="review">
+            <div class="stage">
+                <VideoPlayer
+                    bind:this={videoPlayer} src={$curVideo.playbackUrl}
+                    onseeked={onPlayerSeeked}
+                    oncollabreport={onCollabReport}
+                    oncommentpinclicked={activateComment}
+                    onuploadsubtitles={onUploadSubtitles}
+                    onchangesubtitle={onSubtitleChange}
+                />
             </div>
 
-            {#if $allComments.length > 0 || $curSubtitle}
-            <div id="comment_list" transition:fade class="flex flex-col h-full w-72 bg-gray-900 py-2 px-2 ml-2">
-                {#if countTimedRootComments($allComments) >= 2}
-                <div class="flex-none flex items-center text-xs text-gray-500 pb-1">
-                    <button class="hover:text-gray-300 transition-colors" onclick={toggleCommentSort}>
-                        <i class="fa fa-sort mr-1"></i>{commentSortMode === 'timecode' ? $t("Sort: timecode") : $t("Sort: date posted")}
-                    </button>
-                </div>
-                {/if}
-                <div class="flex-grow overflow-y-auto space-y-2">
-                    {#each $allComments as it}
-                        <CommentCard
-                            indent={it.indent}
-                            comment={it.comment}
-                            ondisplaycomment={onDisplayComment}
-                            ondeletecomment={onDeleteComment}
-                            onreplytocomment={onReplyComment}
-                            oneditcomment={onEditComment}
-                        />
-                    {/each}
-                </div>
-                <div class="flex-none">
-                    {#if $curVideo.subtitles}
-                        <!-- Subtitles -->
-                        <div class="flex justify-between text-gray-500 items-center py-2 border-t border-gray-500">
-                            <h6>{$t("Subtitles")}</h6>
-                            <button class="fa fa-plus-circle" title="Upload subtitles" aria-label="Upload subtitles" onclick={onUploadSubtitles}></button>
+            <CommentPanel
+                count={$allComments.length}
+                sortLabel={commentSortMode === 'timecode' ? $t("By time") : $t("By date")}
+                onsort={countTimedRootComments($allComments) >= 2 ? toggleCommentSort : undefined}
+            >
+                {#each $allComments as it}
+                    <CommentCard
+                        indent={it.indent}
+                        comment={it.comment}
+                        ondisplaycomment={onDisplayComment}
+                        ondeletecomment={onDeleteComment}
+                        onreplytocomment={onReplyComment}
+                        oneditcomment={onEditComment}
+                    />
+                {:else}
+                    <p class="no-comments">{$t("No comments yet")}</p>
+                {/each}
+
+                {#snippet footer()}
+                    {#if $curVideo?.subtitles?.length}
+                        <div class="subs-head">
+                            <h3>{$t("Subtitles")}</h3>
+                            <button class="subs-add" title={$t("Upload subtitles")} aria-label={$t("Upload subtitles")} onclick={onUploadSubtitles}>+</button>
                         </div>
                         {#each $curVideo.subtitles as sub}
                             <SubtitleCard
@@ -1138,10 +1218,12 @@ function onMediaFileListPopupAction(e: { detail: { action: Proto3.ActionDef, ite
                             />
                         {/each}
                     {/if}
-                </div>
-            </div>
-            {/if}
+                {/snippet}
 
+                {#snippet composer()}
+                    <CommentInput bind:this={commentInput} onbuttonclicked={onCommentInputButton} />
+                {/snippet}
+            </CommentPanel>
         </div>
 
         {#if $collabId && !collabDialogAck}
@@ -1161,49 +1243,57 @@ function onMediaFileListPopupAction(e: { detail: { action: Proto3.ActionDef, ite
 
             <!-- ========== page components ============= -->
             <div class="organizer_page">
-                {#each $curPageItems as pit}
+                {#each $curPageItems as pit, pitIdx}
                     {#if pit.html}
-                        <div class="text-slate-500">
+                        <div class="page-html">
                             <RawHtmlItem html={pit.html} />
                         </div>
                     {:else if pit.folderListing}
-                        <div class="my-6">
-                            <!-- ========== upload widget ============= -->
-                            {#if pit.folderListing.allowUpload}
-                                <div class="h-24 border-4 border-dashed border-gray-700">
-                                    <FileUpload
-                                        postUrl={uploadUrl}
-                                        listingData={pit.folderListing.listingData ?? {}}
-                                        mediaFileAddedAction={pit.folderListing.mediaFileAddedAction}
-                                    >
-                                        <div class="flex flex-col justify-center items-center h-full">
-                                            <div class="text-2xl text-gray-700">
-                                                <i class="fas fa-upload"></i>
-                                            </div>
-                                            <div class="text-xl text-gray-700">
-                                                {$t("Drop video, audio and image files here to upload")}
-                                            </div>
-                                        </div>
-                                    </FileUpload>
-                                </div>
+                        {@const fl = pit.folderListing}
+                        {@const ld = fl.listingData ?? {}}
+                        {@const crumbs = withSharedRoot(parseBreadcrumbs(ld), $curPageId, $t('Shared with me'))}
+                        <section class="listing">
+                            {#if crumbs.length > 0 || pitIdx === $curPageItems.findIndex((x) => x.folderListing)}
+                                <FolderHeader
+                                    title={crumbs.at(-1)?.title ?? curPageTitle}
+                                    {crumbs}
+                                    meta={ld.folder_meta ?? ''}
+                                    onopenfolder={openFolderById}
+                                    onshare={canShare(ld) && crumbs.length > 0
+                                        ? () => openShareSheet(crumbs.at(-1)!.id, crumbs.at(-1)!.title, ld)
+                                        : undefined}
+                                    oncreatefolder={fl.popupActions.includes('new_folder') ? () => runListAction('new_folder', ld) : undefined}
+                                    onupload={fl.allowUpload ? () => uploaders[pitIdx]?.openPicker() : undefined}
+                                />
                             {/if}
-                            <!-- ========== folder widge ============= -->
-                            <div class="my-6">
+                            {#snippet listing()}
                                 <FolderListing
-                                    listingData={pit.folderListing.listingData}
-                                    items={pit.folderListing.items.map((it)=>({
+                                    listingData={fl.listingData}
+                                    items={fl.items.map((it)=>({
                                         id: (it.mediaFile?.id ?? it.folder?.id ?? "[BUG: BAD ITEM TYPE]"),
                                         obj: it }))}
-                                    dragDisabled = {pit.folderListing.allowReordering ? false : true}
-                                    listPopupActions = {pit.folderListing.popupActions}
-                                    on:open-item = {openMediaFileListItem}
+                                    dragDisabled = {fl.allowReordering ? false : true}
+                                    listPopupActions = {fl.popupActions}
+                                    onopenitem = {(d) => openMediaFileListItem({ detail: d })}
                                     on:reorder-items = {onReorderItems}
                                     on:move-to-folder = {onMoveItemsToFolder}
                                     on:refresh-listing = {() => wsEmit({openNavigationPage: {pageId: $curPageId ?? undefined}})}
                                     on:popup-action = {onMediaFileListPopupAction}
                                 />
-                            </div>
-                        </div>
+                            {/snippet}
+                            {#if fl.allowUpload}
+                                <FileUpload
+                                    bind:this={uploaders[pitIdx]}
+                                    postUrl={uploadUrl}
+                                    listingData={ld}
+                                    mediaFileAddedAction={fl.mediaFileAddedAction}
+                                >
+                                    {@render listing()}
+                                </FileUpload>
+                            {:else}
+                                {@render listing()}
+                            {/if}
+                        </section>
                     {/if}
                 {/each}
             </div>
@@ -1223,21 +1313,95 @@ function onMediaFileListPopupAction(e: { detail: { action: Proto3.ActionDef, ite
             </div>
 
             {/if}
-        </div>
     </div>
-</main>
+</AppShell>
+
+{#if shareTarget}
+    <ShareSheet
+        {...shareTarget}
+        meUsername={$curUserId ?? ''}
+        callOrganizer={(cmd, args) => wsEmit({ organizerCmd: { cmd, args: JSON.stringify(args) } })}
+        onclose={() => (shareTarget = null)}
+    />
+{/if}
 
 
 <style>
-    /* Animate "waiting for server" spinner */
-    .connecting-spinner { animation: rotation 3s infinite steps(8); }
-    @keyframes rotation {
-        from {
-            transform: rotate(0deg);
-        } to {
-            transform: rotate(360deg);
-        }
+    .review {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
     }
+    .stage {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 24px;
+        background: var(--bg-app);
+    }
+    .no-comments {
+        margin: 24px 0;
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+    }
+    .subs-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+        color: var(--muted);
+        font-size: 13px;
+    }
+    .subs-head h3 { margin: 0; font: 600 13px var(--font-ui); }
+    .subs-add {
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: var(--radius-xs);
+        background: transparent;
+        color: var(--text-2);
+        font-size: 18px;
+        cursor: pointer;
+    }
+    .subs-add:hover { background: var(--bg-hover); }
+    @media (max-width: 899px) {
+        .review { flex-direction: column; }
+        .stage { flex: none; padding: 0; }
+    }
+
+    .connecting {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 96px 24px;
+        color: var(--muted);
+        font-size: 15px;
+    }
+    .connecting p { margin: 0; }
+    .connecting-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+        0%, 100% { opacity: 0.25; transform: scale(0.8); }
+        50% { opacity: 1; transform: scale(1); }
+    }
+    .connection-errors {
+        max-width: 640px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+    .connection-errors summary { cursor: pointer; text-align: center; }
+    .connection-errors ul { margin-top: 8px; padding: 0; list-style: none; }
 
     /* Remove ugly <video><track> background from captions and make font slightly smaller than default */
     :global(::cue) {
@@ -1245,9 +1409,35 @@ function onMediaFileListPopupAction(e: { detail: { action: Proto3.ActionDef, ite
         font-size: 90%;
     }
 
-    /* Make all headings in organizer page bigger */
+    /* Folder pages */
     :global(div.organizer_page){
-        margin: 2em;
+        padding: 28px 40px 48px;
+    }
+    :global(.organizer_page .listing + .listing) {
+        margin-top: 40px;
+    }
+    :global(.organizer_page .page-html) {
+        color: var(--text-2);
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+    /* Empty-state line the organizer sends below an empty listing */
+    :global(.organizer_page .empty-note) {
+        margin-top: 24px;
+        padding: 32px 16px;
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        color: var(--muted);
+        text-align: center;
+    }
+    /* Admin-only cleanup action below the list of all users' folders */
+    :global(.organizer_page .admin-cleanup) {
+        margin-top: 24px;
+    }
+    @media (max-width: 599px) {
+        :global(div.organizer_page){
+            padding: 12px 16px 24px;
+        }
     }
 
     :global(.organizer_page h1){
@@ -1264,21 +1454,6 @@ function onMediaFileListPopupAction(e: { detail: { action: Proto3.ActionDef, ite
     :global(.organizer_page h3){
         font-size: 1.5rem;
         line-height: 2rem;
-    }
-
-    summary.connection-errors {
-        padding: 1rem;
-        color: #323946;
-        font-size: 1rem;
-    }
-    details[open] summary.connection-errors {
-        color: #323946;
-        margin-bottom: 1rem;
-        border-bottom: 1px solid #323946;
-    }
-    details[open] {
-        margin-bottom: 1rem;
-        border-bottom: 1px solid #323946;
     }
 
 </style>

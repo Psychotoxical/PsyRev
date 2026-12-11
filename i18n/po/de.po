@@ -1,0 +1,1399 @@
+# #-#-#-#-#  organizer.pot (PACKAGE VERSION)  #-#-#-#-#
+# German translations for PACKAGE package.
+# Copyright (C) 2026 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# Automatically generated, 2026.
+#
+# #-#-#-#-#  server.pot  #-#-#-#-#
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 20:41+0100\n"
+"PO-Revision-Date: 2026-12-11 19:22+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"#-#-#-#-#  client.pot  #-#-#-#-#\n"
+"#-#-#-#-#  organizer.pot (PACKAGE VERSION)  #-#-#-#-#\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: client/src/App.svelte:330
+msgid "Are you sure you want to delete this subtitle?"
+msgstr "Untertitel löschen?"
+
+#: client/src/App.svelte:353
+msgid "Invalid time offset: {offset}"
+msgstr "Ungültiger Zeitversatz: {offset}"
+
+#: client/src/App.svelte:814
+msgid "Server version too old (v{version}). Please update server."
+msgstr "Der Server ist zu alt (v{version}). Bitte den Server aktualisieren."
+
+#: client/src/App.svelte:821
+msgid ""
+"Client version too old (client v{clientVersion} for server "
+"v{serverVersion}). Please update client."
+msgstr ""
+"Diese App-Version ist zu alt (v{clientVersion}, Server v{serverVersion}). "
+"Seite neu laden."
+
+#: client/src/App.svelte:974
+msgid "Bad video open request. See log."
+msgstr "Das Video ließ sich nicht öffnen."
+
+#: client/src/App.svelte:1156
+msgid "Connecting..."
+msgstr "Verbinde …"
+
+#: client/src/App.svelte:1159
+msgid "Details"
+msgstr "Details"
+
+#: client/src/App.svelte:1187
+msgid "By date"
+msgstr "Nach Datum"
+
+#: client/src/App.svelte:1187
+msgid "By time"
+msgstr "Nach Zeit"
+
+#: client/src/App.svelte:1200
+msgid "No comments yet"
+msgstr "Noch keine Kommentare"
+
+#: client/src/App.svelte:1206
+msgid "Subtitles"
+msgstr "Untertitel"
+
+#: client/src/App.svelte:1207
+#: client/src/lib/player_view/VideoPlayer.svelte:873
+#: client/src/lib/player_view/VideoPlayer.svelte:874
+msgid "Upload subtitles"
+msgstr "Untertitel hochladen"
+
+#: client/src/App.svelte:1230
+msgctxt "collab"
+msgid "Collaborative viewing session active."
+msgstr "Gemeinsames Ansehen ist aktiv."
+
+#: client/src/App.svelte:1231
+msgctxt "collab"
+msgid "Session ID is {id}"
+msgstr "Sitzung {id}"
+
+#: client/src/App.svelte:1232
+msgctxt "collab"
+msgid "Actions like seek, play and draw are mirrored to all participants."
+msgstr "Spulen, Abspielen und Zeichnen sehen alle Teilnehmer gleichzeitig."
+
+#: client/src/App.svelte:1233
+msgctxt "collab"
+msgid "To invite people, copy browser URL and send it to them."
+msgstr "Zum Einladen den Link aus der Adresszeile schicken."
+
+#: client/src/App.svelte:1234
+msgctxt "collab"
+msgid "Exit by clicking the green icon in header."
+msgstr "Beenden über „Mehr“ › „Gemeinsames Ansehen beenden“."
+
+#. button to acknowledge
+#: client/src/App.svelte:1235
+msgctxt "collab"
+msgid "Understood"
+msgstr "Verstanden"
+
+#: client/src/App.svelte:1252 client/src/lib/shell/nav.ts:25
+#: organizer/basic_folders/organizer/helpers/pages.py:86
+msgid "Shared with me"
+msgstr "Für mich freigegeben"
+
+#: client/src/App.svelte:1303
+msgid "Latest messages"
+msgstr "Letzte Meldungen"
+
+#: client/src/lib/account/AccountView.svelte:25 client/src/lib/shell/nav.ts:27
+msgid "Account"
+msgstr "Konto"
+
+#: client/src/lib/account/AccountView.svelte:32
+#: client/src/lib/account/AccountView.svelte:34
+msgid "Language"
+msgstr "Sprache"
+
+#: client/src/lib/account/AccountView.svelte:45
+msgid "Signed in as {name}"
+msgstr "Angemeldet als {name}"
+
+#: client/src/lib/account/AccountView.svelte:49
+msgid "Sign out"
+msgstr "Abmelden"
+
+#: client/src/lib/account/AccountView.svelte:56
+msgctxt "menu"
+msgid "About"
+msgstr "Über"
+
+#: client/src/lib/account/AccountView.svelte:59
+msgid "Version {version}"
+msgstr "Version {version}"
+
+#: client/src/lib/account/AccountView.svelte:61
+msgid "Free software (GPL-2.0), based on"
+msgstr "Freie Software (GPL-2.0), basiert auf"
+
+#: client/src/lib/account/ProfileCard.svelte:28
+#: client/src/lib/admin/UserEditor.svelte:141
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: client/src/lib/account/ProfileCard.svelte:44
+msgid "Password changed."
+msgstr "Passwort geändert."
+
+#: client/src/lib/account/ProfileCard.svelte:55
+msgid "Profile"
+msgstr "Profil"
+
+#: client/src/lib/account/ProfileCard.svelte:57
+#: client/src/lib/admin/UserEditor.svelte:92
+msgid "Display name"
+msgstr "Anzeigename"
+
+#: client/src/lib/account/ProfileCard.svelte:60
+#: client/src/lib/admin/UserEditor.svelte:163
+msgid "Save"
+msgstr "Speichern"
+
+#: client/src/lib/account/ProfileCard.svelte:60
+msgid "Save name"
+msgstr "Namen speichern"
+
+#: client/src/lib/account/ProfileCard.svelte:62
+#: client/src/lib/admin/UserEditor.svelte:94
+msgid "Shown on comments"
+msgstr "Steht an Kommentaren"
+
+#: client/src/lib/account/ProfileCard.svelte:69
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+#: client/src/lib/account/ProfileCard.svelte:71
+#: client/src/lib/admin/UserEditor.svelte:113
+msgid "New password"
+msgstr "Neues Passwort"
+
+#: client/src/lib/account/ProfileCard.svelte:74
+msgid "Change password"
+msgstr "Passwort ändern"
+
+#: client/src/lib/admin/UserEditor.svelte:32
+#: client/src/lib/admin/UsersView.svelte:58
+msgid "Add user"
+msgstr "Benutzer anlegen"
+
+#: client/src/lib/admin/UserEditor.svelte:85
+#: client/src/lib/player_view/VideoHeader.svelte:49
+msgid "Back"
+msgstr "Zurück"
+
+#: client/src/lib/admin/UserEditor.svelte:98
+msgid "Username"
+msgstr "Anmeldename"
+
+#: client/src/lib/admin/UserEditor.svelte:113
+msgid "Password"
+msgstr "Passwort"
+
+#: client/src/lib/admin/UserEditor.svelte:119
+msgid "Can upload"
+msgstr "Darf hochladen"
+
+#: client/src/lib/admin/UserEditor.svelte:128
+msgid "Administrator"
+msgstr "Administrator"
+
+#: client/src/lib/admin/UserEditor.svelte:130
+msgid "Fixed by the server setup"
+msgstr "Vom Server festgelegt"
+
+#: client/src/lib/admin/UserEditor.svelte:130
+msgid "Manages users and sees all folders"
+msgstr "Verwaltet Benutzer und sieht alle Ordner"
+
+#: client/src/lib/admin/UserEditor.svelte:144
+#: client/src/lib/admin/UserEditor.svelte:145
+msgid "Delete {name}?"
+msgstr "{name} löschen?"
+
+#: client/src/lib/admin/UserEditor.svelte:145
+msgid "Videos and comments stay."
+msgstr "Videos und Kommentare bleiben."
+
+#: client/src/lib/admin/UserEditor.svelte:147
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: client/src/lib/admin/UserEditor.svelte:150
+msgid "Delete {name}"
+msgstr "{name} löschen"
+
+#: client/src/lib/admin/UserEditor.svelte:151
+#: client/src/lib/admin/UserEditor.svelte:160
+msgid "Delete"
+msgstr "Löschen"
+
+#: client/src/lib/admin/UserEditor.svelte:157
+msgid "Reset password"
+msgstr "Passwort neu setzen"
+
+#: client/src/lib/admin/UsersView.svelte:56 client/src/lib/shell/nav.ts:26
+msgid "Users"
+msgstr "Benutzer"
+
+#: client/src/lib/admin/UsersView.svelte:65
+#: client/src/lib/share/ShareSheet.svelte:69
+msgid "Loading…"
+msgstr "Wird geladen …"
+
+#: client/src/lib/admin/UsersView.svelte:68
+msgid "Name"
+msgstr "Name"
+
+#: client/src/lib/admin/UsersView.svelte:68
+msgid "Role"
+msgstr "Rolle"
+
+#: client/src/lib/admin/UsersView.svelte:68
+#: client/src/lib/asset_browser/FolderHeader.svelte:76
+#: client/src/lib/asset_browser/FolderHeader.svelte:77
+msgid "Upload"
+msgstr "Hochladen"
+
+#: client/src/lib/admin/UsersView.svelte:86
+msgid "Admin"
+msgstr "Admin"
+
+#: client/src/lib/admin/UsersView.svelte:86
+msgid "Member"
+msgstr "Mitglied"
+
+#: client/src/lib/admin/UsersView.svelte:87
+msgid "No"
+msgstr "Nein"
+
+#: client/src/lib/admin/UsersView.svelte:87
+msgid "Yes"
+msgstr "Ja"
+
+#: client/src/lib/api/auth.ts:93
+msgid "At least one administrator must remain."
+msgstr "Mindestens ein Administrator muss bleiben."
+
+#: client/src/lib/api/auth.ts:94
+msgid "You can’t delete your own account."
+msgstr "Das eigene Konto lässt sich nicht löschen."
+
+#: client/src/lib/api/auth.ts:95
+msgid "This username is taken."
+msgstr "Den Anmeldenamen gibt es schon."
+
+#: client/src/lib/api/auth.ts:96
+msgid "The password is too short."
+msgstr "Das Passwort ist zu kurz."
+
+#: client/src/lib/api/auth.ts:97
+msgid "The current password is incorrect."
+msgstr "Das aktuelle Passwort stimmt nicht."
+
+#: client/src/lib/api/auth.ts:98
+msgid "Usernames use letters, digits and . _ - @ only."
+msgstr "Anmeldenamen nur aus Buchstaben, Ziffern und . _ - @."
+
+#: client/src/lib/api/auth.ts:99
+msgid "Account not found."
+msgstr "Konto nicht gefunden."
+
+#: client/src/lib/api/auth.ts:100
+msgid "Only administrators can do this."
+msgstr "Nur für Administratoren."
+
+#: client/src/lib/api/auth.ts:101
+msgid "Your session has ended. Sign in again."
+msgstr "Sitzung abgelaufen. Melde dich neu an."
+
+#: client/src/lib/api/auth.ts:102
+msgid "The sign-in service can’t be reached."
+msgstr "Der Anmeldedienst ist nicht erreichbar."
+
+#: client/src/lib/api/auth.ts:103
+msgid "That didn’t work. Try again."
+msgstr "Das hat nicht geklappt. Versuch es noch einmal."
+
+#: client/src/lib/asset_browser/FileUpload.svelte:58
+msgid "Uploading · {percent} %"
+msgstr "Wird hochgeladen · {percent} %"
+
+#: client/src/lib/asset_browser/FileUpload.svelte:63
+#: client/src/lib/asset_browser/FileUpload.svelte:70
+msgid "Upload failed. Try again."
+msgstr "Hochladen fehlgeschlagen. Noch einmal versuchen."
+
+#: client/src/lib/asset_browser/FileUpload.svelte:63
+msgid "Uploaded. Processing starts shortly."
+msgstr "Hochgeladen. Die Umwandlung beginnt gleich."
+
+#: client/src/lib/asset_browser/FileUpload.svelte:75
+msgid "Upload cancelled"
+msgstr "Hochladen abgebrochen"
+
+#: client/src/lib/asset_browser/FileUpload.svelte:85
+msgid "Uploading: {filename}..."
+msgstr "Wird hochgeladen: {filename} …"
+
+#: client/src/lib/asset_browser/FileUpload.svelte:110
+msgid "Drop rejected. Only video, audio and image files are allowed."
+msgstr "Nur Video-, Audio- und Bilddateien lassen sich hochladen."
+
+#: client/src/lib/asset_browser/FileUpload.svelte:131
+msgid "Upload progress"
+msgstr "Fortschritt"
+
+#: client/src/lib/asset_browser/FileUpload.svelte:136
+msgid "Drop to upload"
+msgstr "Zum Hochladen loslassen"
+
+#: client/src/lib/asset_browser/FolderHeader.svelte:35
+msgid "Breadcrumbs"
+msgstr "Pfad"
+
+#: client/src/lib/asset_browser/FolderHeader.svelte:53
+#: client/src/lib/asset_browser/FolderHeader.svelte:54
+msgid "Back to {name}"
+msgstr "Zurück zu {name}"
+
+#: client/src/lib/asset_browser/FolderHeader.svelte:66
+#: client/src/lib/asset_browser/FolderHeader.svelte:67
+msgid "Share"
+msgstr "Freigeben"
+
+#: client/src/lib/asset_browser/FolderHeader.svelte:71
+#: client/src/lib/asset_browser/FolderHeader.svelte:72
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:37
+msgid "New folder"
+msgstr "Neuer Ordner"
+
+#: client/src/lib/asset_browser/FolderTile.svelte:59
+msgid "This target accepts media — folders can’t be dropped here."
+msgstr "Hier lassen sich nur Medien ablegen, keine Ordner."
+
+#: client/src/lib/asset_browser/FolderTile.svelte:127
+#: client/src/lib/asset_browser/FolderTile.svelte:128
+#: client/src/lib/asset_browser/VideoTile.svelte:88
+#: client/src/lib/asset_browser/VideoTile.svelte:89
+#: client/src/lib/player_view/VideoHeader.svelte:68
+msgid "More"
+msgstr "Mehr"
+
+#: client/src/lib/asset_browser/VideoTile.svelte:79
+msgid "Processing..."
+msgstr "Wird umgewandelt …"
+
+#: client/src/lib/player_view/CommentCard.svelte:45
+msgid "Delete comment?"
+msgstr "Kommentar löschen?"
+
+#: client/src/lib/player_view/CommentCard.svelte:107
+msgid "Link copied to clipboard"
+msgstr "Link kopiert"
+
+#: client/src/lib/player_view/CommentCard.svelte:108
+#: client/src/lib/player_view/CommentCard.svelte:109
+#: client/src/lib/player_view/CommentCard.svelte:174
+#: client/src/lib/player_view/CommentCard.svelte:175
+#: client/src/lib/player_view/VideoHeader.svelte:72
+msgid "Copy link"
+msgstr "Link kopieren"
+
+#: client/src/lib/player_view/CommentCard.svelte:156
+msgid "(edited)"
+msgstr "(bearbeitet)"
+
+#. button to reply to a comment (verb, not the noun 'a reply')
+#: client/src/lib/player_view/CommentCard.svelte:164
+#: client/src/lib/player_view/CommentCard.svelte:185
+msgctxt "comment"
+msgid "Reply"
+msgstr "Antworten"
+
+#: client/src/lib/player_view/CommentCard.svelte:166
+msgctxt "comment"
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#. short label for the Delete button (abbreviation of 'Delete')
+#: client/src/lib/player_view/CommentCard.svelte:168
+msgctxt "comment"
+msgid "Del"
+msgstr "Löschen"
+
+#: client/src/lib/player_view/CommentCard.svelte:184
+msgid "Your reply..."
+msgstr "Antwort schreiben"
+
+#: client/src/lib/player_view/CommentInput.svelte:70
+msgctxt "comment"
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: client/src/lib/player_view/CommentInput.svelte:71
+msgctxt "comment"
+msgid "Redo"
+msgstr "Wiederholen"
+
+#: client/src/lib/player_view/CommentInput.svelte:73
+msgid "Color {color}"
+msgstr "Farbe {color}"
+
+#: client/src/lib/player_view/CommentInput.svelte:84
+#: client/src/lib/player_view/CommentInput.svelte:85
+msgid "Comment is time specific?"
+msgstr "An aktuelle Zeit heften"
+
+#: client/src/lib/player_view/CommentInput.svelte:96
+msgid "Comment"
+msgstr "Kommentar"
+
+#: client/src/lib/player_view/CommentInput.svelte:97
+msgid "Add a comment - at current time..."
+msgstr "Kommentar schreiben"
+
+#: client/src/lib/player_view/CommentInput.svelte:97
+msgid "Add a comment..."
+msgstr "Kommentar schreiben"
+
+#: client/src/lib/player_view/CommentInput.svelte:105
+msgid "Draw on video"
+msgstr "Ins Bild zeichnen"
+
+#: client/src/lib/player_view/CommentInput.svelte:114
+#: client/src/lib/player_view/CommentInput.svelte:115
+msgctxt "comment"
+msgid "Send"
+msgstr "Senden"
+
+#: client/src/lib/player_view/CommentPanel.svelte:36
+#: client/src/lib/player_view/CommentPanel.svelte:51
+msgid "Comments"
+msgstr "Kommentare"
+
+#: client/src/lib/player_view/CommentPanel.svelte:41
+#: client/src/lib/player_view/CommentPanel.svelte:42
+msgid "Show comments"
+msgstr "Kommentare einblenden"
+
+#: client/src/lib/player_view/CommentPanel.svelte:60
+#: client/src/lib/player_view/CommentPanel.svelte:61
+msgid "Hide comments"
+msgstr "Kommentare ausblenden"
+
+#: client/src/lib/player_view/SubtitleCard.svelte:64
+msgid "Edit subtitle"
+msgstr "Untertitel bearbeiten"
+
+#. label for the subtitle's display-name field (a noun, not a page heading)
+#: client/src/lib/player_view/SubtitleCard.svelte:73
+msgctxt "subtitle"
+msgid "Title"
+msgstr "Titel"
+
+#: client/src/lib/player_view/SubtitleCard.svelte:79
+msgid "Language code"
+msgstr "Sprachcode"
+
+#: client/src/lib/player_view/SubtitleCard.svelte:85
+msgid "Time offset (sec)"
+msgstr "Zeitversatz (s)"
+
+#: client/src/lib/player_view/SubtitleCard.svelte:91
+msgid "Default Subtitle"
+msgstr "Standard-Untertitel"
+
+#: client/src/lib/player_view/SubtitleCard.svelte:94
+msgctxt "subtitle"
+msgid "Save"
+msgstr "Speichern"
+
+#: client/src/lib/player_view/SubtitleCard.svelte:95
+msgctxt "subtitle"
+msgid "Download"
+msgstr "Herunterladen"
+
+#. short label for the Delete button (abbreviation of 'Delete')
+#: client/src/lib/player_view/SubtitleCard.svelte:96
+msgctxt "subtitle"
+msgid "Del"
+msgstr "Löschen"
+
+#: client/src/lib/player_view/VideoHeader.svelte:41
+msgid ""
+"Link copied to clipboard.\n"
+"Send it to reviewers who have user accounts here."
+msgstr ""
+"Link kopiert.\n"
+"Funktioniert für alle mit einem Konto hier."
+
+#: client/src/lib/player_view/VideoHeader.svelte:65
+msgctxt "collab"
+msgid "Watching together"
+msgstr "Gemeinsam ansehen"
+
+#: client/src/lib/player_view/VideoHeader.svelte:74
+msgid "Download original"
+msgstr "Original herunterladen"
+
+#: client/src/lib/player_view/VideoHeader.svelte:77
+msgctxt "collab"
+msgid "Stop watching together"
+msgstr "Gemeinsames Ansehen beenden"
+
+#: client/src/lib/player_view/VideoHeader.svelte:79
+msgctxt "collab"
+msgid "Watch together"
+msgstr "Gemeinsam ansehen"
+
+#: client/src/lib/player_view/VideoHeader.svelte:82
+msgid "Export comments"
+msgstr "Kommentare exportieren"
+
+#: client/src/lib/player_view/VideoHeader.svelte:83
+msgid "Import EDL as comments"
+msgstr "EDL als Kommentare importieren"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:481
+#: client/src/lib/player_view/VideoPlayer.svelte:490
+msgid "Seek failed to: {target}"
+msgstr "Springen zu {target} fehlgeschlagen"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:510
+msgid "Video loading not done? Cannot enable drawing."
+msgstr "Zeichnen geht erst, wenn das Video geladen ist."
+
+#: client/src/lib/player_view/VideoPlayer.svelte:590
+msgid "Failed to show image."
+msgstr "Das Bild ließ sich nicht anzeigen."
+
+#: client/src/lib/player_view/VideoPlayer.svelte:772
+msgid "Video player"
+msgstr "Videoplayer"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:816
+msgid "Position"
+msgstr "Position"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:836
+msgid "Play/Pause"
+msgstr "Wiedergabe/Pause"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:839
+msgid "Step backwards"
+msgstr "Ein Bild zurück"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:840
+msgid "Step forwards"
+msgstr "Ein Bild vor"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:843
+msgid "Timecode"
+msgstr "Timecode"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:849
+msgid "Frame"
+msgstr "Bild"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:857
+msgid "Set loop start to current frame"
+msgstr "Schleifenanfang setzen"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:859
+msgid "Set loop end to current frame"
+msgstr "Schleifenende setzen"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:866
+#: client/src/lib/player_view/VideoPlayer.svelte:867
+msgid "Toggle closed captioning"
+msgstr "Untertitel ein/aus"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:882
+#: client/src/lib/player_view/VideoPlayer.svelte:883
+msgid "Mute audio"
+msgstr "Ton aus"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:882
+#: client/src/lib/player_view/VideoPlayer.svelte:883
+msgid "Unmute audio"
+msgstr "Ton an"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:886
+msgid "Volume"
+msgstr "Lautstärke"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:892
+msgid "Toggle fullscreen (f)"
+msgstr "Vollbild (F)"
+
+#: client/src/lib/player_view/VideoPlayer.svelte:893
+msgid "Toggle fullscreen"
+msgstr "Vollbild"
+
+#: client/src/lib/share/ShareSheet.svelte:64
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:94
+msgid "Share folder"
+msgstr "Link teilen"
+
+#: client/src/lib/share/ShareSheet.svelte:64
+msgid "View and comment, no link needed"
+msgstr "Ansehen und kommentieren, ohne Link"
+
+#: client/src/lib/share/ShareSheet.svelte:71
+msgid "No other accounts yet."
+msgstr "Noch keine weiteren Konten."
+
+#: client/src/lib/share/ShareSheet.svelte:97
+msgid "Create link"
+msgstr "Link erstellen"
+
+#: client/src/lib/share/ShareSheet.svelte:99
+msgid "Done"
+msgstr "Fertig"
+
+#: client/src/lib/shell/Sidebar.svelte:42
+#: client/src/lib/shell/Sidebar.svelte:43
+msgid "Collapse sidebar"
+msgstr "Seitenleiste einklappen"
+
+#: client/src/lib/shell/Sidebar.svelte:42
+#: client/src/lib/shell/Sidebar.svelte:43
+msgid "Expand sidebar"
+msgstr "Seitenleiste ausklappen"
+
+#: client/src/lib/shell/Sidebar.svelte:50
+#: client/src/lib/shell/TabBar.svelte:22
+msgid "Main navigation"
+msgstr "Hauptnavigation"
+
+#: client/src/lib/shell/Sidebar.svelte:70
+msgid "Administration"
+msgstr "Verwaltung"
+
+#: client/src/lib/shell/Sidebar.svelte:100
+msgid "Account and language"
+msgstr "Konto und Sprache"
+
+#: client/src/lib/shell/nav.ts:24
+msgid "Folders"
+msgstr "Ordner"
+
+#: client/src/lib/shell/nav.ts:24
+msgid "My folders"
+msgstr "Meine Ordner"
+
+#: client/src/lib/shell/nav.ts:25
+msgid "Shared"
+msgstr "Freigegeben"
+
+#: client/src/lib/tools/EDLImport.svelte:86
+msgid "No time spans found when parsing EDL."
+msgstr "Die EDL enthält keine Zeitabschnitte."
+
+#: client/src/lib/tools/EDLImport.svelte:107
+msgid "Import EDL as Comments"
+msgstr "EDL als Kommentare importieren"
+
+#: client/src/lib/tools/EDLImport.svelte:124
+msgid "Parsed spans"
+msgstr "Gefundene Abschnitte"
+
+#: client/src/lib/tools/comment-export/ExportDialog.svelte:72
+msgid "Export Comments"
+msgstr "Kommentare exportieren"
+
+#: client/src/lib/tools/comment-export/ExportDialog.svelte:76
+msgid "Export format"
+msgstr "Format"
+
+#: client/src/lib/tools/comment-export/ExportDialog.svelte:82
+msgid "Frame rate"
+msgstr "Bildrate"
+
+#: client/src/lib/tools/comment-export/ExportDialog.svelte:89
+msgid "Format options"
+msgstr "Optionen"
+
+#: client/src/lib/tools/comment-export/ExportDialog.svelte:155
+msgid "No comments to export."
+msgstr "Keine Kommentare zum Exportieren."
+
+#: organizer/basic_folders/organizer/database/operations.py:194
+msgid "Multiple root folders in DB. Please report to support."
+msgstr "Mehrere Stammordner gefunden. Bitte dem Admin melden."
+
+#: organizer/basic_folders/organizer/database/operations.py:195
+msgid ""
+"Users should have one root folder. This inconsistency was fixed, but your "
+"home view might contain unexpected folders."
+msgstr ""
+"Doppelte Stammordner wurden zusammengeführt. In deinen Ordnern können "
+"unerwartete Einträge auftauchen."
+
+#: organizer/basic_folders/organizer/database/operations.py:202
+#, python-brace-format
+msgid "Home of '{name}'"
+msgstr "Ordner von {name}"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:38
+msgid "Destination folder not found"
+msgstr "Zielordner nicht gefunden"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:50
+msgid "A version set can only contain media files"
+msgstr "Ein Versionsstapel enthält nur Mediendateien"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:67
+#, python-brace-format
+msgid "Folder id '{id}' not found"
+msgstr "Ordner nicht gefunden"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:69
+msgid "Cannot move a folder into itself"
+msgstr "Ein Ordner lässt sich nicht in sich selbst verschieben"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:71
+msgid "Cannot move another user's folder"
+msgstr "Ordner anderer Benutzer lassen sich nicht verschieben"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:77
+#, python-brace-format
+msgid "Folder with ID '{id}' is a root folder? Cannot move."
+msgstr "Stammordner lassen sich nicht verschieben"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:89
+#, python-brace-format
+msgid "Media file '{id}' not found"
+msgstr "Mediendatei nicht gefunden"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:91
+msgid "Cannot move another user's media file"
+msgstr "Dateien anderer Benutzer lassen sich nicht verschieben"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:336
+#, python-brace-format
+msgid "Parent folder {id} not found"
+msgstr "Übergeordneter Ordner nicht gefunden"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:338
+msgid "Cannot reorder items in another user's folder"
+msgstr "Ordner anderer Benutzer lassen sich nicht umsortieren"
+
+#: organizer/basic_folders/organizer/folder_op_methods.py:358
+msgid "No folder ID in UI listing, cannot reorder"
+msgstr "Umsortieren nicht möglich. Seite neu laden."
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:40
+msgid "Create a new folder"
+msgstr "Neuen Ordner anlegen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:52
+msgid "Move to parent"
+msgstr "Eine Ebene höher"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:55
+msgid "Move item to parent folder"
+msgstr "In den übergeordneten Ordner verschieben"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:97
+msgid "Create a shareable link to this folder"
+msgstr "Öffentlichen Link zu diesem Ordner anlegen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:116
+msgid "Share with accounts"
+msgstr "Für Konten freigeben"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:119
+msgid "Choose which accounts can see this folder"
+msgstr "Festlegen, welche Konten den Ordner sehen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:134
+msgid "Stop sharing"
+msgstr "Link entfernen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:137
+msgid "Revoke the shared link for this folder"
+msgstr "Öffentlichen Link zu diesem Ordner ungültig machen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:157
+msgid ""
+"Shared link copied to clipboard!\n"
+"\n"
+"NOTE: Sharing a folder reveals direct links to all files currently in it, effectively giving recipient PERMANENT access to them, even if remove the folder share later."
+msgstr ""
+"Link kopiert.\n"
+"\n"
+"Wer den Link hat, behält Zugriff auf die Dateien, die jetzt im Ordner liegen, auch wenn du den Link später entfernst."
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:162
+msgid "Copy URL"
+msgstr "Link kopieren"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:165
+msgid "Copy the shared link to clipboard"
+msgstr "Öffentlichen Link kopieren"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:197
+msgid "Into Version Set"
+msgstr "Zu Versionsstapel machen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:200
+msgid "Turn this folder into a version set (revisions of one media file)"
+msgstr "Ordner wird zum Stapel aus Fassungen einer Datei"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:214
+msgid "Into Normal Folder"
+msgstr "Zu normalem Ordner machen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:217
+msgid "Turn this version set back into a normal folder"
+msgstr "Versionsstapel wird wieder ein normaler Ordner"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:231
+msgid "Make Versioned"
+msgstr "Als Versionen stapeln"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:234
+msgid "Group the selected media files into a new version set"
+msgstr "Ausgewählte Dateien als Fassungen stapeln"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:248
+msgid "Manage Versions"
+msgstr "Versionen verwalten"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:251
+msgid "Open the version set to manage its versions"
+msgstr "Versionsstapel öffnen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:266
+msgid "Set Active Version"
+msgstr "Als aktuelle Version setzen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:269
+msgid "Make this version the active one for the set"
+msgstr "Diese Fassung wird im Stapel angezeigt"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:287
+msgid ""
+"This will delete the user if they have no media files and only an empty root folder.\n"
+"\n"
+"Comments from this user will be preserved but marked as from a deleted user.\n"
+"\n"
+"Are you sure?"
+msgstr ""
+"Benutzer löschen?\n"
+"\n"
+"Geht nur ohne Dateien und Ordner. Kommentare bleiben, mit dem Vermerk „gelöschter Benutzer“."
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:292
+msgid "Delete user"
+msgstr "Benutzer löschen"
+
+#: organizer/basic_folders/organizer/helpers/actiondefs.py:295
+msgid "Delete user if they have no content (only empty root folder)"
+msgstr "Löscht Benutzer ohne Dateien und Ordner"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:236
+msgid "Cannot fetch contents of another user's folder"
+msgstr "Kein Zugriff auf diesen Ordner"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:280
+#: organizer/basic_folders/organizer/helpers/folders.py:594
+#: organizer/basic_folders/organizer/helpers/folders.py:627
+#, python-brace-format
+msgid "Folder ID '{folder_id}' not found"
+msgstr "Ordner nicht gefunden"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:284
+msgid "Cannot trash another user's folder"
+msgstr "Ordner anderer Benutzer lassen sich nicht löschen"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:397
+#: organizer/basic_folders/organizer/helpers/folders.py:545
+#: organizer/basic_folders/organizer/helpers/folders.py:682
+#: organizer/basic_folders/organizer/helpers/pages.py:292
+msgctxt "folder"
+msgid "UNNAMED"
+msgstr "Ohne Namen"
+
+#. TRANSLATORS: dropdown label for selecting a media version (a noun)
+#: organizer/basic_folders/organizer/helpers/folders.py:505
+msgctxt "folder"
+msgid "Version"
+msgstr "Version"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:506
+msgid "Switch version"
+msgstr "Version wechseln"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:556
+msgid "Cannot create folder in another user's folder"
+msgstr "In Ordnern anderer Benutzer lassen sich keine Ordner anlegen"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:558
+msgid "Folder name too long"
+msgstr "Der Name ist zu lang"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:560
+msgid "Folder name cannot be empty"
+msgstr "Der Name fehlt"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:563
+msgid "Item with this name already exists in the this folder"
+msgstr "Diesen Namen gibt es hier schon"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:598
+msgid "Only the folder owner can create shares"
+msgstr "Nur der Besitzer kann Links teilen"
+
+#: organizer/basic_folders/organizer/helpers/folders.py:631
+msgid "Only the folder owner can revoke sharing"
+msgstr "Nur der Besitzer kann Links entfernen"
+
+#: organizer/basic_folders/organizer/helpers/grants.py:69
+msgid "Only the folder owner can share it with accounts"
+msgstr "Nur der Besitzer kann den Ordner freigeben."
+
+#: organizer/basic_folders/organizer/helpers/grants.py:78
+msgid "Only administrators can do this"
+msgstr "Das dürfen nur Administratoren"
+
+#: organizer/basic_folders/organizer/helpers/grants.py:91
+msgid "Folder not found"
+msgstr "Ordner nicht gefunden."
+
+#: organizer/basic_folders/organizer/helpers/grants.py:95
+msgid "The owner already has access"
+msgstr "Der Besitzer hat schon Zugriff."
+
+#: organizer/basic_folders/organizer/helpers/grants.py:97
+msgid "Account not found"
+msgstr "Konto nicht gefunden."
+
+#: organizer/basic_folders/organizer/helpers/pages.py:99
+msgid "<h3><strong>ADMIN</strong> – User Folders</h3>"
+msgstr "<h3>Ordner aller Benutzer</h3>"
+
+#: organizer/basic_folders/organizer/helpers/pages.py:101
+msgid ""
+"<p>The following users currently have a home folder and/or media "
+"files.<br/>Uploading files or moving items to these folders will transfer "
+"ownership to that user.<br/>Trashing a user's home folder will delete "
+"everything they have.</p>"
+msgstr ""
+"<p>Was du hier hochlädst oder hineinschiebst, gehört danach diesem Benutzer."
+" Wer den Ordner eines Benutzers löscht, löscht alles darin.</p>"
+
+#: organizer/basic_folders/organizer/helpers/pages.py:144
+msgid ""
+"This will delete ALL users who have no media files and only empty root folders.\n"
+"\n"
+"Comments from deleted users will be preserved but marked as from deleted users.\n"
+"\n"
+"Are you sure?"
+msgstr ""
+"Alle Benutzer ohne Dateien löschen?\n"
+"\n"
+"Ihre Kommentare bleiben, mit dem Vermerk „gelöschter Benutzer“."
+
+#: organizer/basic_folders/organizer/helpers/pages.py:145
+msgid "Delete all users without media"
+msgstr "Alle Benutzer ohne Medien löschen"
+
+#: organizer/basic_folders/organizer/helpers/pages.py:265
+msgid "Drop videos here or use Upload."
+msgstr "Videos hierher ziehen oder hochladen."
+
+#: organizer/basic_folders/organizer/helpers/pages.py:265
+msgid "This folder is empty."
+msgstr "Dieser Ordner ist leer."
+
+#: organizer/basic_folders/organizer/helpers/pages.py:275
+#, python-brace-format
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} Video"
+msgstr[1] "{n} Videos"
+
+#: organizer/basic_folders/organizer/helpers/pages.py:277
+#, python-brace-format
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} Ordner"
+msgstr[1] "{n} Ordner"
+
+#. TRANSLATORS: breadcrumb label for the user's own top-level folder
+#: organizer/basic_folders/organizer/helpers/pages.py:290
+msgctxt "folder"
+msgid "Home"
+msgstr "Meine Ordner"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:34
+#, python-brace-format
+msgid "Command argument '{key}' must be an integer"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:96
+msgid "This shared folder link is invalid or has been revoked"
+msgstr "Dieser Link gilt nicht mehr"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:171
+msgid "new_folder command missing 'name' argument"
+msgstr "Der Name fehlt"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:178
+msgid "set_folder_kind requires 'id' and 'kind'"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:182
+#, python-brace-format
+msgid "Invalid folder kind: {kind}"
+msgstr "Ungültige Ordnerart"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:187
+#: organizer/basic_folders/organizer/user_session_methods.py:281
+#: organizer/basic_folders/organizer/user_session_methods.py:308
+#: organizer/basic_folders/organizer/user_session_methods.py:352
+#: organizer/basic_folders/organizer/user_session_methods.py:377
+#: organizer/basic_folders/organizer/user_session_methods.py:535
+#, python-brace-format
+msgid "Folder ID '{id}' not found"
+msgstr "Ordner nicht gefunden"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:189
+msgid "Cannot change another user's folder"
+msgstr "Ordner anderer Benutzer lassen sich nicht ändern"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:197
+msgid "Cannot turn the root folder into a version set"
+msgstr "Der Stammordner kann kein Versionsstapel werden"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:201
+msgid "Cannot make a version set from a folder that contains subfolders"
+msgstr "Ordner mit Unterordnern können kein Versionsstapel werden"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:205
+msgid "A version set needs at least one media file"
+msgstr "Ein Versionsstapel braucht mindestens eine Datei"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:227
+msgid "Make Versioned works on media files only; deselect folders"
+msgstr "Nur Dateien lassen sich stapeln. Ordner abwählen."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:231
+msgid "Select at least one media file to make versioned"
+msgstr "Mindestens eine Datei auswählen"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:236
+msgid "Selected media file is not in any folder"
+msgstr "Die Datei liegt in keinem Ordner"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:240
+msgid "Cannot modify another user's folder"
+msgstr "Ordner anderer Benutzer lassen sich nicht ändern"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:250
+msgid ""
+"All selected media files must be in the same folder to group them into a "
+"version set"
+msgstr "Zum Stapeln müssen alle Dateien im selben Ordner liegen"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:252
+msgid "Version Set"
+msgstr "Versionsstapel"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:273
+msgid "set_active_version requires 'folder_id' and 'media_file_id'"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:283
+msgid "Cannot change another user's version set"
+msgstr "Stapel anderer Benutzer lassen sich nicht ändern"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:288
+msgid "That media file is not in this version set"
+msgstr "Die Datei gehört nicht zu diesem Stapel"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:347
+msgid "rename_folder command missing 'id' or 'new_name' argument"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:369
+msgid "trash_folder command missing 'id' argument"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:402
+msgid "share_folder command missing 'id' argument"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:413
+msgid "Server URL base not configured - cannot generate shareable URLs"
+msgstr ""
+"Links lassen sich nicht anlegen: Die Server-Adresse fehlt in der "
+"Einrichtung."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:424
+msgid "Folder shared. Use popup/'Copy URL' to get a link."
+msgstr "Link angelegt. Über „Mehr“ › „Link kopieren“ holen."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:425
+#, python-brace-format
+msgid "Folder sharing token created for '{title}'."
+msgstr "Link für „{title}“ angelegt."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:432
+msgid "revoke_share command missing 'id' argument"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:451
+msgid "Folder sharing has been revoked"
+msgstr "Link entfernt"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:457
+msgid "This folder is not currently shared"
+msgstr "Dieser Ordner hat keinen Link"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:464
+#: organizer/basic_folders/organizer/user_session_methods.py:467
+#: organizer/basic_folders/organizer/user_session_methods.py:482
+#, python-brace-format
+msgid "Command argument '{key}' is missing"
+msgstr "Angabe „{key}“ fehlt."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:491
+msgid "cleanup_empty_user command missing 'folder_id' argument"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:494
+msgid "Only admin can clean up users"
+msgstr "Nur Admins können Benutzer löschen"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:518
+#, python-brace-format
+msgid "Cleaned up {count} empty user"
+msgid_plural "Cleaned up {count} empty users"
+msgstr[0] "{count} Benutzer ohne Dateien gelöscht"
+msgstr[1] "{count} Benutzer ohne Dateien gelöscht"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:519
+msgid ""
+"Comments from deleted users are preserved but marked as from deleted users."
+msgstr "Ihre Kommentare bleiben, mit dem Vermerk „gelöschter Benutzer“."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:525
+msgid "No empty users found to clean up"
+msgstr "Keine Benutzer ohne Dateien gefunden"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:552
+#, python-brace-format
+msgid "User '{id}' has been cleaned up (deleted)"
+msgstr "Benutzer {id} gelöscht"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:553
+msgid ""
+"Comments from this user are preserved but marked as from a deleted user."
+msgstr "Kommentare bleiben, mit dem Vermerk „gelöschter Benutzer“."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:559
+#, python-brace-format
+msgid "User '{id}' was not deleted"
+msgstr "Benutzer {id} nicht gelöscht"
+
+#: organizer/basic_folders/organizer/user_session_methods.py:560
+msgid "User still has media files or non-empty folders."
+msgstr "Der Benutzer hat noch Dateien oder Ordner."
+
+#: organizer/basic_folders/organizer/user_session_methods.py:564
+#, python-brace-format
+msgid "Unknown organizer command: {cmd}"
+msgstr "Unbekannter Befehl. Seite neu laden."
+
+#: server/src/api_server/user_session.rs:176
+msgid "Internal error in authz: {desc}"
+msgstr "Interner Fehler bei der Rechteprüfung"
+
+#: server/src/api_server/user_session.rs:183
+msgid "Permission denied"
+msgstr "Keine Berechtigung"
+
+#: server/src/api_server/user_session.rs:217
+msgid "Permission denied: {desc}"
+msgstr "Keine Berechtigung: {desc}"
+
+#: server/src/api_server/ws_handers.rs:244 server/src/i18n.rs:45
+msgid "{kind} deleted."
+msgstr "{kind} gelöscht."
+
+#: server/src/api_server/ws_handers.rs:111
+msgid "You have no media yet."
+msgstr "Noch keine Videos."
+
+#: server/src/api_server/ws_handers.rs:113
+msgid "All your media files"
+msgstr "Alle deine Dateien"
+
+#: server/src/api_server/ws_handers.rs:120
+msgid "Your Media"
+msgstr "Deine Dateien"
+
+#: server/src/api_server/ws_handers.rs:246
+msgid "{kind} deleted, but cleanup had errors."
+msgstr "{kind} gelöscht, Aufräumen unvollständig."
+
+#: server/src/api_server/ws_handers.rs:268
+msgid "Invalid file name (must contain a letter or number)"
+msgstr "Der Name braucht mindestens einen Buchstaben oder eine Ziffer"
+
+#: server/src/api_server/ws_handers.rs:272
+msgid "Name too long (max 160)"
+msgstr "Der Name ist zu lang (höchstens 160 Zeichen)"
+
+#: server/src/api_server/ws_handers.rs:278
+msgid "{kind} renamed."
+msgstr "{kind} umbenannt."
+
+#: server/src/api_server/ws_handers.rs:279
+msgid "New name: '{name}'"
+msgstr "Neuer Name: „{name}“"
+
+#: server/src/api_server/ws_handers.rs:401
+msgid "Failed to edit comment."
+msgstr "Kommentar ließ sich nicht ändern."
+
+#: server/src/api_server/ws_handers.rs:401
+msgid "No such comment. Cannot edit."
+msgstr "Kommentar nicht gefunden."
+
+#: server/src/api_server/ws_handers.rs:420
+#: server/src/api_server/ws_handers.rs:425
+#: server/src/api_server/ws_handers.rs:435
+msgid "Failed to delete comment."
+msgstr "Kommentar ließ sich nicht löschen."
+
+#: server/src/api_server/ws_handers.rs:420
+msgid "You can only delete your own comments"
+msgstr "Nur eigene Kommentare lassen sich löschen"
+
+#: server/src/api_server/ws_handers.rs:425
+msgid "Comment has replies. Cannot delete."
+msgstr "Kommentare mit Antworten lassen sich nicht löschen."
+
+#: server/src/api_server/ws_handers.rs:435
+msgid "No such comment. Cannot delete."
+msgstr "Kommentar nicht gefunden."
+
+#: server/src/api_server/ws_handers.rs:478
+#: server/src/api_server/ws_handers.rs:495
+msgid "Failed to add subtitle."
+msgstr "Untertitel ließen sich nicht hinzufügen."
+
+#: server/src/api_server/ws_handers.rs:478
+msgid "Subtitle file already exists: '{filename}'"
+msgstr "Diese Untertiteldatei gibt es schon: {filename}"
+
+#: server/src/api_server/ws_handers.rs:495
+msgid "WebVTT file already exists: '{filename}'"
+msgstr "Diese WebVTT-Datei gibt es schon: {filename}"
+
+#: server/src/api_server/ws_handers.rs:52
+msgid "No such media file."
+msgstr "Datei nicht gefunden."
+
+#: server/src/api_server/ws_handers.rs:652
+msgid "Failed to join collab session: {error}"
+msgstr "Gemeinsames Ansehen ließ sich nicht starten."
+
+#: server/src/api_server/ws_handers.rs:691
+msgid "Report rejected: no active collab session."
+msgstr "Gemeinsames Ansehen ist nicht aktiv."
+
+#: server/src/api_server/ws_handers.rs:715
+#: server/src/api_server/ws_handers.rs:736
+msgid "No organizer session."
+msgstr "Ordnerdienst nicht erreichbar. Seite neu laden."
+
+#: server/src/api_server/ws_handers.rs:777
+msgid "Missing command from client: {request}"
+msgstr "Ungültige Anfrage. Seite neu laden."
+
+#: server/src/api_server/ws_handers.rs:822
+msgid "Cmd '{cmd}' failed: {error}"
+msgstr "Aktion fehlgeschlagen."
+
+#: server/src/grpc/mod.rs:77 server/src/i18n.rs:39 server/src/i18n.rs:40
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: server/src/grpc/mod.rs:100
+msgid "Are you sure you want to trash '{title}'?"
+msgstr "„{title}“ löschen?"
+
+#: server/src/grpc/mod.rs:101
+msgid "Are you sure you want to trash folder '{title}' and ALL CONTENTS?"
+msgstr "Ordner „{title}“ mit allem Inhalt löschen?"
+
+#: server/src/grpc/mod.rs:102
+msgid "Are you sure you want to trash ALL selected items?"
+msgstr "Alle ausgewählten Einträge löschen?"
+
+#: server/src/grpc/mod.rs:103
+msgid "Unknown item type in trash action. Please report this bug."
+msgstr "Dieser Eintrag lässt sich nicht löschen."
+
+#: server/src/grpc/mod.rs:134
+msgid "Trash"
+msgstr "Löschen"
+
+#: server/src/grpc/mod.rs:141
+msgid "Trash selected items"
+msgstr "Ausgewählte löschen"
+
+#: server/src/grpc/mod.rs:59
+msgid "Rename item"
+msgstr "Umbenennen"
+
+#: server/src/grpc/mod.rs:60
+msgid "Unknown item type in rename action. Please report this bug."
+msgstr "Dieser Eintrag lässt sich nicht umbenennen."
+
+#: server/src/grpc/mod.rs:84
+msgid "Rename selected items"
+msgstr "Ausgewählte umbenennen"
+
+#: server/src/grpc/mod.rs:99
+msgid "Are you sure you want to trash this item?"
+msgstr "Eintrag löschen?"
+
+#~ msgid ""
+#~ "<p style='margin-top: 1em;'><i class='far fa-circle-question text-"
+#~ "blue-400'></i> Use the drop zone to <strong>upload media files</strong>, or "
+#~ "right-click on the empty space above to <strong>create a "
+#~ "folder</strong>.</p>"
+#~ msgstr "<p>Dateien hierher ziehen oder über „Hochladen“ auswählen.</p>"
+
+#~ msgid ""
+#~ "<p>After that, drag items to <strong>reorder</strong>, or drop them "
+#~ "<strong>into folders</strong>. Hold shift to multi-select.</p>"
+#~ msgstr ""
+#~ "<p>Ziehen sortiert um oder legt in Ordner ab. Mit Strg mehrere "
+#~ "auswählen.</p>"

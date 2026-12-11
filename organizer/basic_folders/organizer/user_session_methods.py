@@ -12,6 +12,8 @@ from clapshot_grpc.utilities import try_send_user_message, parse_json_dict
 
 from organizer.config import PATH_COOKIE_NAME
 from organizer.helpers.folders import SHARED_FOLDER_TOKEN_COOKIE_NAME
+from organizer.helpers.pages import GRANTED_PAGE_ID
+from organizer.helpers.grants import drop_account_grants, set_folder_grant
 from organizer.utils import uri_arg_to_folder_path
 
 from .helpers.l10n import _, ngettext
@@ -98,6 +100,19 @@ async def navigate_page_impl(oi: organizer.OrganizerInbound, req: org.NavigatePa
                 await oi.srv.client_set_cookies(org.ClientSetCookiesRequest(cookies=ses.cookies, sid=ses.sid))
                 return await oi.pages_helper.construct_navi_page(ses, None)
 
+    # "Shared with me" overview, and folders opened from it (?p=granted.12.13)
+    if req.page_id == GRANTED_PAGE_ID:
+        return await oi.pages_helper.construct_granted_page(ses)
+    if req.page_id and req.page_id.startswith(GRANTED_PAGE_ID + "."):
+        req.page_id = req.page_id.split(".", 1)[1]
+
+    # Accounts without upload rights that have folders shared with them land on "Shared with me"
+    from organizer.authz_methods import check_upload_permission   # late import: authz_methods imports the package
+    if not req.page_id and check_upload_permission(ses) is False and oi.pages_helper.has_granted_folders(ses):
+        ses.cookies.pop(PATH_COOKIE_NAME, None)
+        await oi.srv.client_set_cookies(org.ClientSetCookiesRequest(cookies=ses.cookies, sid=ses.sid))
+        return await oi.pages_helper.construct_granted_page(ses)
+
     # Normal folder navigation, e.g. ?p=1.2.3
     cookie_override: Optional[str] = None
     if req.page_id:
@@ -105,6 +120,12 @@ async def navigate_page_impl(oi: organizer.OrganizerInbound, req: org.NavigatePa
             cookie_override = json.dumps(uri_arg_to_folder_path(req.page_id))
         except ValueError:
             oi.log.warning(f"Invalid folder path URI from client: '{req.page_id}'")
+        if cookie_override:
+            # Keep the opened path as the session's current folder (only the part the user may see),
+            # so re-renders without a page id (after an upload, a move) stay in this folder.
+            path, _root = await oi.folders_helper.get_current_folder_path(ses, cookie_override)
+            ses.cookies[PATH_COOKIE_NAME] = json.dumps([f.id for f in path])
+            await oi.srv.client_set_cookies(org.ClientSetCookiesRequest(cookies=ses.cookies, sid=ses.sid))
     else:
         # When OrganizerInbound.navigate_page() is called without a page_id, it means the user has opened the main page
         # without an URL parameter => we need to clear the folder_path cookie so other handlers don't push the wrong view.
@@ -298,11 +319,11 @@ async def cmd_from_client_impl(oi: organizer.OrganizerInbound, cmd: org.CmdFromC
                 # Check if we're crossing ownership boundaries
                 current_owner_id = folder_path[-1].user_id if folder_path else None
 
-                if (current_owner_id != target_owner_id and
-                    target_owner_id != cmd.ses.user.id and
-                    cmd.ses.is_admin):
-                    # Admin is switching to another user's folder - start fresh trail from target
-                    oi.log.debug(f"Admin switching from {current_owner_id} to {target_owner_id} folders - starting fresh trail")
+                if current_owner_id != target_owner_id:
+                    # Switching between users' folders (admin browsing homes, a granted folder,
+                    # or back to one's own) - start a fresh trail from the target. Access is
+                    # checked when the path is resolved.
+                    oi.log.debug(f"Switching from {current_owner_id} to {target_owner_id} folders - starting fresh trail")
                     trail = [folder_id]
                 else:
                     # Normal case: append folder id at the end
@@ -435,6 +456,33 @@ async def cmd_from_client_impl(oi: organizer.OrganizerInbound, cmd: org.CmdFromC
                         msg=clap.UserMessage(
                             message=_("This folder is not currently shared"),
                             type=clap.UserMessageType.ERROR)))
+
+        elif cmd.cmd == "set_folder_grant":
+            folder_id = _int_arg(args, "folder_id")
+            user_id = args.get("user_id")
+            if not isinstance(user_id, str) or not user_id:
+                raise GRPCError(GrpcStatus.INVALID_ARGUMENT, _("Command argument '{key}' is missing").format(key="user_id"))
+            granted = args.get("granted", True)
+            if not isinstance(granted, bool):
+                raise GRPCError(GrpcStatus.INVALID_ARGUMENT, _("Command argument '{key}' is missing").format(key="granted"))
+            user_name = args.get("user_name") if isinstance(args.get("user_name"), str) else None
+
+            with oi.db_new_session() as dbs:
+                changed = set_folder_grant(dbs, folder_id, user_id, granted, cmd.ses, user_name)
+                dbs.commit()
+
+            if changed:
+                page = await oi.pages_helper.construct_navi_page(cmd.ses, None)
+                await oi.srv.client_show_page(page)
+                await oi.notify_folder_viewers(folder_id, exclude_sid=cmd.ses.sid)
+
+        elif cmd.cmd == "drop_account_grants":
+            user_id = args.get("user_id")
+            if not isinstance(user_id, str) or not user_id:
+                raise GRPCError(GrpcStatus.INVALID_ARGUMENT, _("Command argument '{key}' is missing").format(key="user_id"))
+            with oi.db_new_session() as dbs:
+                drop_account_grants(dbs, user_id, cmd.ses)
+                dbs.commit()
 
         elif cmd.cmd == "cleanup_empty_user":
             # Parse arguments

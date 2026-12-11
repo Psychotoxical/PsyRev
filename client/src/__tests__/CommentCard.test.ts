@@ -163,8 +163,8 @@ describe('CommentCard.svelte', () => {
       });
 
       const commentContainer = container.querySelector('.comment-card') || container.firstChild;
-      // Browser converts em to px, so check the style attribute directly
-      expect(commentContainer).toHaveAttribute('style', 'margin-left: 3em;');
+      // 16 px per reply level
+      expect(commentContainer).toHaveAttribute('style', 'margin-left: 32px;');
     });
   });
 
@@ -458,8 +458,8 @@ describe('CommentCard.svelte', () => {
         props: { comment: mockComment, indent: 0, ondisplaycomment: displaySpy }
       });
 
-      // Click on the comment card to focus it, then press Enter
-      const commentCard = screen.getByRole('link');
+      // Focus the comment card, then press Enter
+      const commentCard = screen.getByRole('article', { name: 'John Doe' });
       commentCard.focus();
       await mockUser.keyboard('{Enter}');
 

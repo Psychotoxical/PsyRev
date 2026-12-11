@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("Sign in") }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2 class="page-title">{{ tr("Sign in") }}</h2>
+  {% if let Some(error) = error %}
+  <div class="alert alert--error" role="alert">
+    <span class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6"></path><path d="M12 16.5v.5"></path></svg>
+    </span>
+    <p>{{ error }}</p>
+  </div>
+  {% endif %}
+  <form method="post">
+    <label for="username">{{ tr("Username") }}
+      <input id="username" name="username" value="{{ username }}"
+             autocomplete="username" autocapitalize="none"
+             spellcheck="false" autofocus{% if error.is_some() %} aria-invalid="true"{% endif %} required>
+    </label>
+    <label for="password">{{ tr("Password") }}
+      <input id="password" type="password" name="password"
+             autocomplete="current-password"{% if error.is_some() %} aria-invalid="true"{% endif %} required>
+    </label>
+    {# Both submit buttons carry name="rd"; only the clicked one posts. Sign in (first = the Enter #}
+    {# default) returns to `rd`; Manage account posts the same credentials but lands on /account. #}
+    {# The second is a link-styled submit (not an <a>): an anchor would GET /account and drop the #}
+    {# typed password, bouncing back through login. As a submit it signs in in one step. #}
+    <button type="submit" name="rd" value="{{ rd }}" class="btn-block">{{ tr("Sign in") }}</button>
+    <p class="form-foot">
+      <button type="submit" name="rd" value="{{ base_path }}/account" class="btn-link">{{ tr("Manage account") }}</button>
+    </p>
+  </form>
+</section>
+{% endblock %}

@@ -1,7 +1,4 @@
 <script lang="ts">
-    import { createBubbler, stopPropagation } from 'svelte/legacy';
-
-    const bubble = createBubbler();
 
 import {dndzone, TRIGGERS, SOURCES, SHADOW_ITEM_MARKER_PROPERTY_NAME, type DndEvent} from "svelte-dnd-action";
 import PopupMenu from './PopupMenu.svelte';
@@ -96,14 +93,20 @@ const dispatch = createEventDispatcher();
         items?: VideoListDefItem[];
         dragDisabled?: boolean;
         listPopupActions?: string[];
+        /** Called when an item is opened (one click/tap, or Enter). */
+        onopenitem?: (e: { item: Proto3.PageItem_FolderListing_Item, listingData: { [key: string]: string } }) => void;
     }
 
     let {
         listingData,
         items = $bindable([]),
         dragDisabled = true,
-        listPopupActions = []
+        listPopupActions = [],
+        onopenitem = undefined
     }: Props = $props();
+
+// A drop ends with a click on the tile under the pointer; ignore that click.
+let suppressClickUntil = 0;
 
 let isDragging = $state(false);
 let lastSelectedItemId = $state<string | null>(null);
@@ -150,6 +153,7 @@ function handleConsider(e: CustomEvent<DndEvent>) {
 }
 function handleFinalize(e: CustomEvent<DndEvent>) {
     isDragging = false;
+    suppressClickUntil = Date.now() + 400;
 
     // Handle multi-selected drop
     let {items: newItems, info: {trigger, source, id}} = e.detail;
@@ -177,14 +181,10 @@ function handleFinalize(e: CustomEvent<DndEvent>) {
 function dispatchOpenItem(id: string) {
     let it = items.find(item => item.id === id);
     if (it && it.obj.openAction) {
-        let el = document.getElementById("videolist_item__" + id);
-        if (!el) { alert("UI BUG: item not found"); } else {
-            el.classList.add("videolist_item_pump_anim");
-            setTimeout(() => { el?.classList.remove("videolist_item_pump_anim"); }, 1000);
-        }
-        dispatch("open-item", { item: it.obj, listingData });
+        if (onopenitem) onopenitem({ item: it.obj, listingData });
+        else dispatch("open-item", { item: it.obj, listingData });
     } else {
-        alert("UI BUG: item not found or missing openAction");
+        console.error("Item not found or missing openAction:", id);
     }
 }
 
@@ -254,19 +254,28 @@ function handleMouseUp(e: MouseEvent, item: VideoListDefItem) {
             }
             $selectedTiles = {...$selectedTiles};
             lastSelectedItemId = item.id;
-        } else {
-            // Single selection
-            $selectedTiles = {};
-            $selectedTiles[item.id] = item;
-            lastSelectedItemId = item.id;
-
-            // Set keyboard focus to match visual selection
-            const element = document.getElementById(`videolist_item__${item.id}`);
-            if (element) {
-                element.focus();
-            }
         }
+        // A plain click opens the item (see handleClick); it does not select.
     }
+}
+
+function handleClick(e: MouseEvent, item: VideoListDefItem) {
+    e.stopPropagation();
+    if (isDragging || Date.now() < suppressClickUntil) return;
+    const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+    if (e.button !== 0 || e.shiftKey || e.altKey || (isMac ? e.metaKey : e.ctrlKey) || (isMac && e.ctrlKey)) return;
+    $selectedTiles = {};
+    dispatchOpenItem(item.id);
+}
+
+// "More" button and the context-menu key open the same menu as a right click.
+function openMenuAt(anchor: HTMLElement, item: VideoListDefItem) {
+    const r = anchor.getBoundingClientRect();
+    onContextMenu({ clientX: r.left, clientY: r.bottom + 16 } as MouseEvent, item);
+}
+
+function itemLabel(item: VideoListDefItem): string {
+    return item.obj.mediaFile?.title ?? item.obj.folder?.title ?? '';
 }
 
 function hidePopupMenus() {
@@ -378,21 +387,29 @@ function enterKeyInterceptor(node: HTMLElement) {
             e.stopPropagation();
             onContextMenu(e, null);
         }}
-        class="flex flex-wrap gap-4 p-4 bg-slate-900"
+        class="tile-grid"
         role="list"
     >
         {#each items as item(item.id)}
+            <!-- Tiles are list items that open on click/Enter; a role="button" would hide the inner "More" button from screen readers. -->
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
             <div
                 id="videolist_item__{item.id}"
                 class="video-list-tile-sqr"
-                role="button"
+                class:is-folder={!!item.obj.folder && !item.obj.folder.previewAsMediaTile}
+                role="listitem"
+                aria-label={itemLabel(item)}
                 tabindex="0"
                 class:selectedTile={Object.keys($selectedTiles).includes(item.id)}
-                onclick={stopPropagation(bubble('click'))}
-                ondblclick={(_e) => {$selectedTiles = {}; dispatchOpenItem(item.id)}}
+                onclick={(e) => handleClick(e, item)}
                 onmousedown={(e) => handleMouseDown(item.id, e)}
                 onmouseup={(e) => handleMouseUp(e, item)}
-                onkeydown={(e) => handleKeyDown(item.id, e)}
+                onkeydown={(e) => {
+                    if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+                        e.preventDefault();
+                        openMenuAt(e.currentTarget as HTMLElement, item);
+                    } else handleKeyDown(item.id, e);
+                }}
                 oncontextmenu={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -403,7 +420,8 @@ function enterKeyInterceptor(node: HTMLElement) {
                     <div in:fade={{duration:200}} class='custom-dnd-shadow-item'></div>
                 {:else}
                     {#if item.obj.mediaFile}
-                        <VideoTile item={item.obj.mediaFile} visualization={item.obj.vis}/>
+                        <VideoTile item={item.obj.mediaFile} visualization={item.obj.vis}
+                            onmore={item.obj.popupActions?.length ? (e) => openMenuAt(e.currentTarget as HTMLElement, item) : undefined}/>
                     {:else if item.obj.folder}
                         <FolderTile
                             id={item.obj.folder.id}
@@ -417,6 +435,7 @@ function enterKeyInterceptor(node: HTMLElement) {
                                     ids: mapDefItems(event.items) });
                             }}
                             onrejectdrop={() => dispatch("refresh-listing")}
+                            onmore={item.obj.popupActions?.length ? (e) => openMenuAt(e.currentTarget as HTMLElement, item) : undefined}
                         />
                     {:else}
                         <div>Unknown item type</div>
@@ -434,57 +453,71 @@ function enterKeyInterceptor(node: HTMLElement) {
 
 
 <style>
-:global(.video-list-tile-sqr) {
-    width: 10rem;
-    height: 10rem;
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
 
+:global(.video-list-tile-sqr) {
     position: relative;
     display: block;
-
-    overflow: clip;
+    min-width: 0;
+    border-radius: var(--radius);
     cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+/* Folders sit together on one compact row of the grid */
+:global(.video-list-tile-sqr.is-folder) {
+    align-self: start;
 }
 
-:global(.video-list-tile-sqr:hover) {
-        filter: brightness(1.2);
-}
-
-:global(.video-list-tile-sqr:focus .video-list-video),
-:global(.video-list-tile-sqr:focus .video-list-folder) {
-    background: rgba(251, 200, 60, 0.8) !important;
+@media (hover: hover) {
+    :global(.video-list-tile-sqr:hover .video-list-video),
+    :global(.video-list-tile-sqr:hover .folder-deco) {
+        background: var(--bg-hover);
+    }
 }
 
 :global(.video-list-tile-sqr:focus) {
     outline: none;
 }
-
-:global([data-selected-items-count]::after) {
-    /* Show count of selected items in the corner */
-    position: absolute;
-    right: 0.2em;
-    content: attr(data-selected-items-count);
-    font-size: x-large;
-    color: white;
-    padding: 0.5em;
-    background: rgba(174, 134, 33, 0.8);
-    border-radius: 1em;
-    box-shadow: 0 0 0.5em rgba(0, 0, 0, 0.8);
-    border: 0.1em solid rgba(0, 0, 0, 0.8);
+:global(.video-list-tile-sqr:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
 
-:global(.video-list-tile-sqr:has(.draggingOver)) {
-    transform: scale(1.075);
-    transition: transform 0.1s ease-in-out;
-    mix-blend-mode: screen;
-    filter: brightness(1.5) !important;
+:global([data-selected-items-count]::after) {
+    /* Count of selected items while dragging several */
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    content: attr(data-selected-items-count);
+    min-width: 28px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    text-align: center;
 }
 
 .custom-dnd-shadow-item {
     height: 100%;
+    min-height: 72px;
     width: 100%;
-    border-radius: 0.8rem;
+    border-radius: var(--radius);
     visibility: visible;
-    border: 4px dashed rgb(46, 53, 69);
+    border: 2px dashed var(--border);
     background: none;
+}
+
+@media (max-width: 599px) {
+    .tile-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
 }
 </style>

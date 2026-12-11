@@ -1,0 +1,24 @@
+# PsyRev sign-in service (auth/): static musl binary on distroless.
+# Build context = repo root:  docker build -f Dockerfile.auth -t psyrev-auth .
+# The operator mounts /etc/htwicket.toml; state (.htpasswd, sidecar, jwt secret) lives in /data.
+ARG RUST_VER=1
+FROM rust:${RUST_VER}-slim-trixie AS builder
+RUN apt-get -qy update \
+ && apt-get -qy install --no-install-recommends make musl-tools \
+ && rm -rf /var/lib/apt/lists/*
+RUN rustup target add "$(uname -m)-unknown-linux-musl"
+WORKDIR /app
+COPY auth/ /app/
+RUN make build-static \
+ && cp "target/$(uname -m)-unknown-linux-musl/release/htwicket" /htwicket \
+ && mkdir -p -m 700 /skel/data
+
+FROM gcr.io/distroless/static:nonroot
+COPY --from=builder /htwicket /usr/bin/htwicket
+COPY --from=builder --chown=65532:65532 /skel/ /
+USER nonroot
+EXPOSE 52155
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD ["/usr/bin/htwicket", "healthz"]
+ENTRYPOINT ["/usr/bin/htwicket"]
+CMD ["serve"]

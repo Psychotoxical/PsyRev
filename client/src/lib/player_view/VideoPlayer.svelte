@@ -14,6 +14,19 @@ import {allComments, curSubtitle, videoIsReady, collabId, curVideo, clientConfig
 import { t } from '@/i18n';
 import LocalStorageCookies from '@/cookies';
 import CommentTimelinePin from './CommentTimelinePin.svelte';
+import Play from '@lucide/svelte/icons/play';
+import Pause from '@lucide/svelte/icons/pause';
+import Repeat from '@lucide/svelte/icons/repeat';
+import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+import ChevronRight from '@lucide/svelte/icons/chevron-right';
+import BracketsStart from '@lucide/svelte/icons/arrow-left-to-line';
+import BracketsEnd from '@lucide/svelte/icons/arrow-right-to-line';
+import Captions from '@lucide/svelte/icons/captions';
+import CaptionsOff from '@lucide/svelte/icons/captions-off';
+import Volume2 from '@lucide/svelte/icons/volume-2';
+import VolumeX from '@lucide/svelte/icons/volume-x';
+import Maximize from '@lucide/svelte/icons/maximize';
+import Minimize from '@lucide/svelte/icons/minimize';
 
 
     interface Props {
@@ -599,17 +612,6 @@ function onFrameEdited(e: Event) {
 
 
 let uploadSubtitlesButton: HTMLButtonElement | undefined = $state();
-function changeSubtitleUploadIcon(upload_icon: boolean) {
-    if (uploadSubtitlesButton) {
-        if (upload_icon) {
-            uploadSubtitlesButton.classList.remove('fa-closed-captioning');
-            uploadSubtitlesButton.classList.add('fa-upload');
-        } else {
-            uploadSubtitlesButton.classList.remove('fa-upload');
-            uploadSubtitlesButton.classList.add('fa-closed-captioning');
-        }
-    }
-}
 
 let prev_subtitle: Proto3.Subtitle|null = null;
 function toggleSubtitle() {
@@ -766,9 +768,10 @@ function handlePinClick(id: string) {
     onkeydown={onWindowKeyPress}
     onmousemove={() => { if (isFullscreen) showControlsTemporarily(); }}
     class="w-full h-full flex flex-col object-contain relative {isFullscreen ? 'bg-black' : ''} {isFullscreen && !controlsVisible ? 'cursor-none' : ''}"
-    role="main"
+    role="region"
+    aria-label={$t("Video player")}
 >
-	<div  class="flex-1 grid place-items-center relative min-h-[12em]"
+	<div  class="flex-1 grid place-items-center relative min-h-[12em] video-frame"
 			 style="{debug_layout?'border: 2px solid orange;':''}">
 		<div bind:this={videoCanvasContainer} class="absolute h-full {debug_layout?'border-4 border-x-zinc-50':''}">
 			<!-- svelte-ignore a11y_media_has_caption -->
@@ -806,17 +809,17 @@ function handlePinClick(id: string) {
 		</div>
 	</div>
 
-	<div class="flex-none {debug_layout?'border-2 border-red-600':''} {isFullscreen ? 'absolute bottom-0 left-0 right-0 z-[200] bg-black/60 transition-opacity duration-300 ' + (controlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none') : 'relative'}">
+	<div class="controls {isFullscreen ? 'fs ' + (controlsVisible ? 'shown' : 'hidden') : ''}">
 
-		<div class="flex-1 space-y-0 leading-none relative">
+		<div class="timeline">
 			<progress value="{(time / getEffectiveDuration()) || 0}"
-				class="w-full h-[2em] hover:cursor-pointer"
+				aria-label={$t("Position")}
 				onmousedown={preventDefault((e)=>handleMove(e as MouseEvent, e.target))}
 				onmousemove={(e)=>handleMove(e as MouseEvent, e.target)}
 				ontouchmove={preventDefault((e)=>handleMove(e as TouchEvent, e.target))}
 			></progress>
             {#if loopStartTime>0 || loopEndTime>0}
-                <div class="absolute bottom-1 border-2 h-0 pointer-events-none border-amber-600" style="left: {loopStartTime/getEffectiveDuration()*100.0}%; width: {(loopEndTime-loopStartTime)/getEffectiveDuration()*100.0}%"></div>
+                <div class="loop-region" data-testid="loop-region" style="left: {loopStartTime/getEffectiveDuration()*100.0}%; width: {(loopEndTime-loopStartTime)/getEffectiveDuration()*100.0}%"></div>
             {/if}
 			{#each commentsWithTc as item}
 				<CommentTimelinePin
@@ -829,77 +832,66 @@ function handlePinClick(id: string) {
 			{/each}
 		</div>
 
+		<div class="bar">
+			<button class="ctl play" id="playbutton" onclick={togglePlay} title={$t("Play/Pause")} aria-label={$t("Play/Pause")}>
+				{#if !paused}<Pause size={20} aria-hidden="true"/>{:else if loop}<Repeat size={20} aria-hidden="true"/>{:else}<Play size={20} aria-hidden="true"/>{/if}
+			</button>
+			<button class="ctl" onclick={() => step_video(-1)} disabled={time==0} title={$t("Step backwards")} aria-label={$t("Step backwards")}><ChevronLeft size={20} aria-hidden="true"/></button>
+			<button class="ctl" onclick={() => step_video(1)} title={$t("Step forwards")} aria-label={$t("Step forwards")}><ChevronRight size={20} aria-hidden="true"/></button>
 
-		<!-- playback controls -->
-		<div class="flex p-1">
-
-			<!-- Play/Pause -->
-			<span class="flex-1 text-left ml-8 space-x-3 text-l whitespace-nowrap">
-				<button class="hover:text-amber-600 fa-solid fa-chevron-left" onclick={() => step_video(-1)} disabled={time==0} title="Step backwards" aria-label="Step backwards"></button>
-				<button class="hover:text-amber-600 w-4 fa-solid {paused ? (loop ? 'fa-repeat' : 'fa-play') : 'fa-pause'}" id="playbutton" onclick={togglePlay} title="Play/Pause" aria-label="Play/Pause"></button>
-				<button class="hover:text-amber-600 fa-solid fa-chevron-right" onclick={() => step_video(1)} title="Step forwards" aria-label="Step forwards"></button>
-
-				<!-- Timecode -->
-				<span class="flex-0 mx-4 text-sm font-mono">
-					<input class="bg-transparent hover:bg-gray-700 w-32" value="{currentTimecode}" onchange={(e) => onTimecodeEdited(e)}/>
-					FR <input class="bg-transparent hover:bg-gray-700 w-16" value="{currentFrame}" onchange={(e) => onFrameEdited(e)}/>
-				</span>
-
-               {#if !$collabId}
-                    <!-- Loop control (in, loop-toggle, out) -->
-                    <span class="flex-0 px-4 text-sm">
-                        <button class="fa-solid fa-square-caret-down hover:text-white {loopStartTime>=0 ? 'text-amber-600' : 'text-gray-400'}"
-                            onclick={() => setLoopPoint(true)} title="Set loop start to current frame" aria-label="Set loop start to current frame"></button>
-                        <button class="fa-solid fa-square-caret-up hover:text-white {loopEndTime>=0 ? 'text-amber-600' : 'text-gray-400'}"
-                            onclick={() => setLoopPoint(false)} title="Set loop end to current frame" aria-label="Set loop end to current frame"></button>
-                    </span>
-                {/if}
+			<span class="tc">
+				<input class="tc-in" aria-label={$t("Timecode")} value="{currentTimecode}" onchange={(e) => onTimecodeEdited(e)}/>
+				<span class="sep">/</span>
+				<span class="dur" data-testid="duration">{format_tc(getEffectiveDuration())}</span>
+			</span>
+			<span class="frame">
+				<span aria-hidden="true">FR</span>
+				<input class="fr-in" aria-label={$t("Frame")} value="{currentFrame}" onchange={(e) => onFrameEdited(e)}/>
 			</span>
 
-            <!-- Closed captioning -->
-            <span class="flex-0 text-center whitespace-nowrap">
-                {#if ($curVideo?.subtitles?.length ?? 0) > 0}
-                    <button
-                        class={ $curSubtitle ? 'fa-solid fa-closed-captioning text-amber-600' : 'fa-solid fa-closed-captioning text-gray-400' }
-                        title="Toggle closed captioning"
-                        aria-label="Toggle closed captioning"
-                        onclick={() => toggleSubtitle()}
-                    ></button>
-                {:else}
-                    <button bind:this={uploadSubtitlesButton}
-                        class="fa-solid fa-closed-captioning text-gray-400" title="Upload subtitles"
-                        aria-label="Upload subtitles"
-                        onmouseover={() => { changeSubtitleUploadIcon(true); }}
-                        onfocus={() => { changeSubtitleUploadIcon(true); }}
-                        onmouseout={() => { changeSubtitleUploadIcon(false); }}
-                        onblur={() => { changeSubtitleUploadIcon(false); }}
-                        onclick={() => { if (onuploadsubtitles) onuploadsubtitles(); }}
-                    ></button>
-                {/if}
-            </span>
+			<span class="spacer"></span>
 
-			<!-- Audio volume -->
-			<span class="flex-0 text-center whitespace-nowrap">
+            {#if !$collabId}
+                <span class="loop-ctl">
+                    <button class="ctl small" class:on={loopStartTime>=0}
+                        onclick={() => setLoopPoint(true)} title={$t("Set loop start to current frame")} aria-label={$t("Set loop start to current frame")}><BracketsStart size={18} aria-hidden="true"/></button>
+                    <button class="ctl small" class:on={loopEndTime>=0}
+                        onclick={() => setLoopPoint(false)} title={$t("Set loop end to current frame")} aria-label={$t("Set loop end to current frame")}><BracketsEnd size={18} aria-hidden="true"/></button>
+                </span>
+            {/if}
+
+            {#if ($curVideo?.subtitles?.length ?? 0) > 0}
+                <button
+                    class="ctl small" class:on={!!$curSubtitle}
+                    title={$t("Toggle closed captioning")}
+                    aria-label={$t("Toggle closed captioning")}
+                    aria-pressed={!!$curSubtitle}
+                    onclick={() => toggleSubtitle()}
+                ><Captions size={18} aria-hidden="true"/></button>
+            {:else}
+                <button bind:this={uploadSubtitlesButton}
+                    class="ctl small" title={$t("Upload subtitles")}
+                    aria-label={$t("Upload subtitles")}
+                    onclick={() => { if (onuploadsubtitles) onuploadsubtitles(); }}
+                ><CaptionsOff size={18} aria-hidden="true"/></button>
+            {/if}
+
+			<span class="vol">
 				<button
-					class="fas {(audio_volume ?? 0)>0 ? 'fa-volume-high' : 'fa-volume-mute'} mx-2"
-					aria-label="{(audio_volume ?? 0)>0 ? 'Mute audio' : 'Unmute audio'}"
+					class="ctl small"
+					aria-label={(audio_volume ?? 0)>0 ? $t("Mute audio") : $t("Unmute audio")}
+					title={(audio_volume ?? 0)>0 ? $t("Mute audio") : $t("Unmute audio")}
 					onclick={() => audio_volume = (audio_volume ?? 0)>0 ? 0 : 50}
-					></button>
-                <input class="mx-2" id="vol-control" type="range" min="0" max="100" step="1" bind:value={audio_volume}/>
+				>{#if (audio_volume ?? 0)>0}<Volume2 size={18} aria-hidden="true"/>{:else}<VolumeX size={18} aria-hidden="true"/>{/if}</button>
+                <input id="vol-control" type="range" min="0" max="100" step="1" aria-label={$t("Volume")} bind:value={audio_volume}/>
 			</span>
 
-			<!-- Video duration -->
-			<span class="flex-0 text-lg mx-4">{format_tc(getEffectiveDuration())}</span>
-
-			<!-- Fullscreen toggle -->
-			<span class="flex-0 text-center whitespace-nowrap">
-				<button
-					class="hover:text-amber-600 fa-solid {isFullscreen ? 'fa-compress' : 'fa-expand'} mx-2"
-					onclick={toggleFullscreen}
-					title="Toggle fullscreen (f)"
-					aria-label="Toggle fullscreen"
-				></button>
-			</span>
+			<button
+				class="ctl small"
+				onclick={toggleFullscreen}
+				title={$t("Toggle fullscreen (f)")}
+				aria-label={$t("Toggle fullscreen")}
+			>{#if isFullscreen}<Minimize size={18} aria-hidden="true"/>{:else}<Maximize size={18} aria-hidden="true"/>{/if}</button>
 		</div>
 	</div>
 
@@ -908,15 +900,177 @@ function handlePinClick(id: string) {
 <svelte:window onkeydown={onWindowKeyPress} />
 
 <style>
-
-button:disabled {
-    opacity: 0.3;
+.controls {
+    flex: none;
+    position: relative;
+    padding-top: 12px;
+}
+.controls.fs {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 200;
+    padding: 12px 16px 16px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+    transition: opacity 300ms;
+}
+.controls.fs.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+.timeline {
+    position: relative;
+    height: 28px;
+}
+progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 10px;
+    width: 100%;
+    height: 6px;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--border);
+    cursor: pointer;
 }
 progress::-webkit-progress-bar {
-    background-color: rgba(0,0,0,0.2);
+    background: var(--border);
 }
 progress::-webkit-progress-value {
-    background-color: rgba(255,255,255,0.6);
+    background: var(--accent);
+}
+progress::-moz-progress-bar {
+    background: var(--accent);
+}
+.loop-region {
+    position: absolute;
+    top: 20px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--warn);
+    pointer-events: none;
+}
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.ctl {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+.ctl:hover {
+    background: var(--bg-hover);
+}
+.ctl.small {
+    width: 36px;
+    height: 36px;
+    color: var(--text-2);
+}
+.ctl.on {
+    color: var(--accent);
+}
+.ctl.play {
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    color: var(--on-accent);
+}
+.ctl:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+.tc,
+.frame {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+    font: 500 14px var(--font-mono);
+    color: var(--text-2);
+    white-space: nowrap;
+}
+.frame {
+    font-size: 12px;
+    color: var(--muted);
+}
+.tc-in,
+.fr-in {
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 2px 4px;
+}
+.tc-in {
+    width: 9.5ch;
+}
+.fr-in {
+    width: 7ch;
+}
+.tc-in:hover,
+.fr-in:hover,
+.tc-in:focus,
+.fr-in:focus {
+    background: var(--bg-hover);
+    outline: none;
+}
+.sep {
+    color: var(--muted);
+}
+.spacer {
+    flex: 1;
+}
+.loop-ctl,
+.vol {
+    display: inline-flex;
+    align-items: center;
+}
+#vol-control {
+    width: 88px;
+    accent-color: var(--accent);
 }
 
+@media (max-width: 1100px) {
+    .frame,
+    #vol-control {
+        display: none;
+    }
+}
+@media (max-width: 899px) {
+    .video-frame {
+        flex: none;
+        aspect-ratio: 16 / 9;
+        min-height: 0;
+        background: var(--bg-deep);
+    }
+    .controls {
+        padding: 6px 12px 4px;
+    }
+    .loop-ctl,
+    .vol {
+        display: none;
+    }
+}
+@media (max-width: 599px) {
+    .tc {
+        font-size: 13px;
+        margin-left: 4px;
+    }
+}
 </style>

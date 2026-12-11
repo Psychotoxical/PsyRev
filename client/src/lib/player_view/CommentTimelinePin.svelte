@@ -20,48 +20,42 @@ import {hexColorForUsername} from '@/lib/Avatar.svelte';
 </script>
 
 
-<div class="pin" style="left: {x_loc*100}%">
-    <div class="line shadow-sm shadow-gray-600" style="background-color: {hexColorForUsername(username)}"></div>
-    <div class="sphere shadow-sm shadow-gray-800" style="background-color: {hexColorForUsername(username)}"
-        title="{username}: {comment}"
-        tabindex="0"
-        role="link"
-        onkeyup={e=>{e.key==='Enter' && onclick?.({id})}}
-        onclick={() => onclick?.({id})}></div>
-</div>
+<button
+    type="button"
+    class="pin"
+    style="left: {x_loc*100}%; --pin-color: {hexColorForUsername(username)}"
+    title="{username}: {comment}"
+    aria-label="{username}: {comment}"
+    onclick={(e) => { e.stopPropagation(); onclick?.({id}); }}
+><span class="dot"></span></button>
 
 
 <style>
 .pin {
-    z-index: 2000;
-    position: relative;
-    width: 0;
-    height: 0;
-}
-
-.line {
     position: absolute;
     top: 0;
-    width: 3px;
-    height: 2.25em;
-    transform: translate(-50%, -100%);
-    pointer-events: none;
-}
-
-.sphere {
-    position: absolute;
-    bottom: 0;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    transform: translate(-50%, 0%);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
     cursor: pointer;
-    transition: width 0.1s, height 0.1s, transform 0.1s;
 }
-
-.sphere:hover {
-    width: 16px;
-    height: 16px;
-    transform: translate(-50%, 20%);
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--pin-color, var(--accent));
+    box-shadow: 0 0 0 2px var(--bg-app);
+    transition: transform var(--transition-fast);
+}
+.pin:hover .dot,
+.pin:focus-visible .dot {
+    transform: scale(1.5);
 }
 </style>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("Sign out") }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2 class="page-title">{{ tr("Sign out?") }}</h2>
+  <p class="lede">{{ tr("You are signed in as") }} <strong class="ident">{{ username }}</strong>.</p>
+  <form method="post">
+    <div class="actions">
+      <button type="submit">{{ tr("Sign out") }}</button>
+      <a class="btn btn-secondary" href="/">{{ tr("Cancel") }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

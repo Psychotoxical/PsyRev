@@ -1,0 +1,252 @@
+# Finnish translations for htwicket package.
+# Copyright (C) 2026 htwicket authors
+# This file is distributed under the same license as the htwicket package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: htwicket\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-06-10 21:22+0300\n"
+"PO-Revision-Date: 2026-06-10 21:22+0300\n"
+"Last-Translator: \n"
+"Language-Team: none\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/web/mod.rs:240
+msgid "Invalid username or password."
+msgstr "Benutzername oder Passwort stimmt nicht."
+
+#: src/web/mod.rs:361
+msgid "Current password is incorrect."
+msgstr "Das aktuelle Passwort stimmt nicht."
+
+#: src/web/mod.rs:363
+msgid "New password is too short."
+msgstr "Das neue Passwort ist zu kurz."
+
+#: src/web/mod.rs:367
+msgid "Password changed."
+msgstr "Passwort geändert."
+
+#: src/web/mod.rs:392 src/web/mod.rs:530
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: src/web/mod.rs:457
+msgid "Unknown action."
+msgstr "Unbekannte Aktion."
+
+#: src/web/mod.rs:491 src/web/mod.rs:552
+msgid "Invalid username."
+msgstr "Ungültiger Benutzername."
+
+#: src/web/mod.rs:495
+msgid "Username already exists."
+msgstr "Den Benutzernamen gibt es schon."
+
+#: src/web/mod.rs:504 src/web/mod.rs:568
+msgid "Password is too short."
+msgstr "Das Passwort ist zu kurz."
+
+#: src/web/mod.rs:540
+msgid "User deleted."
+msgstr "Benutzer gelöscht."
+
+#: src/web/mod.rs:562
+msgid "User already exists."
+msgstr "Den Benutzer gibt es schon."
+
+#: src/web/mod.rs:565
+msgid "A password is required to add a user."
+msgstr "Neue Benutzer brauchen ein Passwort."
+
+#: src/web/mod.rs:577
+msgid "User added."
+msgstr "Benutzer angelegt."
+
+#: templates/account.html:2 templates/account.html:5
+msgid "My account"
+msgstr "Mein Konto"
+
+#: templates/account.html:24 templates/account.html:27
+msgid "read-only"
+msgstr "nur lesen"
+
+#: templates/account.html:24
+msgid "set by an admin"
+msgstr "von der Verwaltung festgelegt"
+
+#: templates/account.html:36
+msgid "Change password"
+msgstr "Passwort ändern"
+
+#: templates/account.html:37
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+#: templates/account.html:40
+msgid "New password"
+msgstr "Neues Passwort"
+
+#: templates/account.html:42
+msgid ""
+"Leave blank to keep your current password. Changing it signs you out of all "
+"sessions."
+msgstr ""
+"Leer lassen, um das Passwort zu behalten. Eine Änderung meldet dich überall "
+"ab."
+
+#: templates/account.html:46
+msgid "Save"
+msgstr "Speichern"
+
+#: templates/admin.html:2 templates/admin.html:7
+msgid "User management"
+msgstr "Benutzerverwaltung"
+
+#: templates/admin.html:8
+msgid "Rename, set a password, or edit profile fields, then save."
+msgstr "Umbenennen, Passwort setzen oder Profilfelder ändern, dann speichern."
+
+#. TRANSLATORS: user-count badge on the admin page. {count} is replaced with
+#. the number. Use a
+#. form that reads naturally for ANY count — Finnish takes the partitive
+#. ("käyttäjää"), not the
+#. nominative plural ("käyttäjät"). There is only this one form (no separate
+#. n=1 string).
+#: templates/admin.html:10
+msgid "{count} users"
+msgstr "{count} Benutzer"
+
+#: templates/admin.html:25
+msgid "No users yet"
+msgstr "Noch keine Benutzer"
+
+#: templates/admin.html:26
+msgid "Add the first account below."
+msgstr "Lege unten das erste Konto an."
+
+#: templates/admin.html:35 templates/admin.html:79 templates/login.html:16
+msgid "Username"
+msgstr "Benutzername"
+
+#: templates/admin.html:35
+msgid "no password"
+msgstr "kein Passwort"
+
+#: templates/admin.html:39
+msgid "Set new password"
+msgstr "Neues Passwort setzen"
+
+#: templates/admin.html:43
+msgid "Delete"
+msgstr "Löschen"
+
+#: templates/admin.html:50
+msgid "Profile fields"
+msgstr "Profilfelder"
+
+#: templates/admin.html:68
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+#: templates/admin.html:77 templates/admin.html:88
+msgid "Add user"
+msgstr "Benutzer anlegen"
+
+#: templates/admin.html:83 templates/login.html:20
+msgid "Password"
+msgstr "Passwort"
+
+#: templates/admin.html:87
+msgid "Profile fields use their defaults; edit them above after adding."
+msgstr ""
+"Profilfelder starten mit den Standardwerten und lassen sich danach oben "
+"ändern."
+
+#: templates/base.html:17
+msgid ""
+"Insecure-cookie mode is enabled. Use only via localhost or an encrypted "
+"tunnel (VPN); otherwise passwords and sessions are exposed."
+msgstr ""
+"Unsichere Cookies sind eingeschaltet. Nur über localhost oder einen "
+"verschlüsselten Tunnel (VPN) nutzen, sonst sind Passwörter und Sitzungen "
+"offen."
+
+#: templates/login.html:2 templates/login.html:5 templates/login.html:23
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: templates/logout.html:2 templates/logout.html:9
+msgid "Sign out"
+msgstr "Abmelden"
+
+#: templates/logout.html:5
+msgid "Sign out?"
+msgstr "Abmelden?"
+
+#: templates/logout.html:6
+msgid "You are signed in as"
+msgstr "Angemeldet als"
+
+#: templates/logout.html:10
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/web/mod.rs:243
+msgid "Too many attempts from your network. Wait a minute and retry."
+msgstr "Zu viele Versuche aus deinem Netz. Bitte eine Minute warten."
+
+#: src/web/mod.rs:247
+msgid "Too many failed attempts. Try again shortly."
+msgstr "Zu viele Fehlversuche. Gleich noch einmal versuchen."
+
+#: templates/forbidden.html:2 templates/forbidden.html:9
+msgid "Access denied"
+msgstr "Kein Zugriff"
+
+#: templates/forbidden.html:12
+msgid "You do not have permission to view this page."
+msgstr "Diese Seite ist nur für die Verwaltung."
+
+#: templates/forbidden.html:13
+msgid "Back to home"
+msgstr "Zur Startseite"
+
+msgid "Add a user, or edit existing accounts, then save."
+msgstr "Benutzer anlegen oder Konten ändern, dann speichern."
+
+msgid "Add one above to get started."
+msgstr "Lege oben das erste an."
+
+msgid "Admin view"
+msgstr "Verwaltung"
+
+msgid "Already signed in"
+msgstr "Schon angemeldet"
+
+msgid "Continue to service"
+msgstr "Weiter zur App"
+
+msgid "Delete this user? This cannot be undone."
+msgstr "Benutzer löschen? Das lässt sich nicht rückgängig machen."
+
+msgid "Filter by username…"
+msgstr "Nach Benutzername filtern …"
+
+msgid "Filter users"
+msgstr "Benutzer filtern"
+
+msgid "Leave blank to keep"
+msgstr "Leer lassen zum Behalten"
+
+msgid "Manage account"
+msgstr "Konto verwalten"
+
+msgid "Profile"
+msgstr "Profil"

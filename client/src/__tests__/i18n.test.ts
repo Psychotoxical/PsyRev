@@ -19,8 +19,8 @@ describe('i18n', () => {
 
     describe('setLocale', () => {
         it('should set a valid locale', () => {
-            setLocale('zh');
-            expect(get(locale)).toBe('zh');
+            setLocale('de');
+            expect(get(locale)).toBe('de');
         });
 
         it('should fall back to "en" for invalid locale', () => {
@@ -29,14 +29,14 @@ describe('i18n', () => {
         });
 
         it('should persist locale to localStorage', () => {
-            setLocale('zh');
-            expect(localStorage.getItem('clapshot_locale')).toBe('zh');
+            setLocale('de');
+            expect(localStorage.getItem('clapshot_locale')).toBe('de');
         });
 
         it('should set document.documentElement.lang', () => {
-            setLocale('zh');
+            setLocale('de');
             if (typeof document !== 'undefined') {
-                expect(document.documentElement.lang).toBe('zh');
+                expect(document.documentElement.lang).toBe('de');
             }
         });
 
@@ -45,24 +45,21 @@ describe('i18n', () => {
             setLocale('en');
             expect(get(locale)).toBe('en');
 
-            setLocale('fi');
-            expect(get(locale)).toBe('fi');
-
-            setLocale('zh');
-            expect(get(locale)).toBe('zh');
+            setLocale('de');
+            expect(get(locale)).toBe('de');
         });
     });
 
     describe('initLocale', () => {
         it('should use stored locale when available', () => {
-            localStorage.setItem('clapshot_locale', 'zh');
-            initLocale('en', ['en', 'zh']);
-            expect(get(locale)).toBe('zh');
+            localStorage.setItem('clapshot_locale', 'de');
+            initLocale('en', ['en', 'de']);
+            expect(get(locale)).toBe('de');
         });
 
         it('should use config default when no stored locale', () => {
-            initLocale('zh', ['en', 'zh']);
-            expect(get(locale)).toBe('zh');
+            initLocale('de', ['en', 'de']);
+            expect(get(locale)).toBe('de');
         });
 
         it('should fall back to browser language when no stored or config default', () => {
@@ -70,17 +67,17 @@ describe('i18n', () => {
             Object.defineProperty(window.navigator, 'language', {
                 writable: true,
                 configurable: true,
-                value: 'zh-CN'
+                value: 'de-AT'
             });
 
-            initLocale(null, ['en', 'zh']);
-            expect(get(locale)).toBe('zh');
+            initLocale(null, ['en', 'de']);
+            expect(get(locale)).toBe('de');
         });
 
         it('should respect allowed locales list', () => {
-            localStorage.setItem('clapshot_locale', 'zh');
+            localStorage.setItem('clapshot_locale', 'de');
             initLocale(null, ['en']); // Only allow 'en'
-            expect(get(locale)).toBe('en'); // Should fall back since 'zh' not allowed
+            expect(get(locale)).toBe('en'); // Should fall back since 'de' not allowed
         });
 
         it('should use first allowed locale as ultimate fallback', () => {
@@ -91,21 +88,21 @@ describe('i18n', () => {
                 value: 'ab-CD'
             });
 
-            // Use 'fi' as the first locale to ensure we're actually picking the first one,
+            // Use 'de' as the first locale to ensure we're actually picking the first one,
             // not just defaulting to English
-            initLocale(null, ['fi', 'en', 'zh']);
-            expect(get(locale)).toBe('fi');
+            initLocale(null, ['de', 'en']);
+            expect(get(locale)).toBe('de');
         });
 
         it('should handle browser language with region codes', () => {
             Object.defineProperty(window.navigator, 'language', {
                 writable: true,
                 configurable: true,
-                value: 'zh-TW'
+                value: 'de-DE'
             });
 
-            initLocale(null, ['en', 'zh']);
-            expect(get(locale)).toBe('zh'); // Should match 'zh' from 'zh-TW'
+            initLocale(null, ['en', 'de']);
+            expect(get(locale)).toBe('de'); // Should match 'de' from 'de-DE'
         });
     });
 
@@ -117,16 +114,11 @@ describe('i18n', () => {
             expect($t('Connecting server...')).toBe('Connecting server...');
         });
 
-        it('should return Chinese translation when locale is zh', () => {
-            setLocale('zh');
+        it('should return the German translation when locale is de', () => {
+            setLocale('de');
             const $t = get(t);
-            expect($t('Connecting server...')).toBe('正在连接服务器...');
-        });
-
-        it('should return Finnish translation when locale is fi', () => {
-            setLocale('fi');
-            const $t = get(t);
-            expect($t('Connecting server...')).toBe('Yhdistetään palvelimeen...');
+            expect($t('Upload')).toBe('Hochladen');
+            expect($t('My folders')).toBe('Meine Ordner');
         });
 
         it('should support parameterized translations', () => {
@@ -135,38 +127,38 @@ describe('i18n', () => {
             expect($t('Uploading: {filename}...', { filename: 'test.mp4' })).toBe('Uploading: test.mp4...');
         });
 
-        it('should support parameterized Chinese translations', () => {
-            setLocale('zh');
+        it('should support parameterized German translations', () => {
+            setLocale('de');
             const $t = get(t);
-            expect($t('Uploading: {filename}...', { filename: 'test.mp4' })).toBe('正在上传：test.mp4...');
-        });
-
-        it('should support parameterized Finnish translations', () => {
-            setLocale('fi');
-            const $t = get(t);
-            expect($t('Uploading: {filename}...', { filename: 'test.mp4' })).toBe('Ladataan: test.mp4...');
+            expect($t('Uploading: {filename}...', { filename: 'test.mp4' })).toBe('Wird hochgeladen: test.mp4 …');
         });
 
         it('should support multiple parameters', () => {
             setLocale('en');
             const $t = get(t);
-            expect($t('{percent}% uploaded... please wait', { percent: 50 })).toBe('50% uploaded... please wait');
+            expect($t('{a} of {b}', { a: 2, b: 5 })).toBe('2 of 5');
         });
 
         it('should translate a context-scoped string in the target locale', () => {
-            setLocale('zh');
+            setLocale('de');
             const $t = get(t);
-            expect($t('About', { context: 'menu' })).toBe('关于');
+            expect($t('About', { context: 'menu' })).toBe('Über');
+            expect($t('Del', { context: 'comment' })).toBe('Löschen');
         });
 
         it('should fall back to the source string when a translation is missing', () => {
-            setLocale('zh');
+            setLocale('de');
             const $t = get(t);
             expect($t('This source has no translation anywhere')).toBe('This source has no translation anywhere');
         });
     });
 
     describe('availableLocales', () => {
+        it('offers exactly English and German', () => {
+            expect(availableLocales.map(l => l.id)).toEqual(['en', 'de']);
+            expect(availableLocales.map(l => l.label)).toEqual(['English', 'Deutsch']);
+        });
+
         it('should have an entry for every supported translation', () => {
             const availableIds = availableLocales.map(l => l.id).sort();
             const supportedIds = [...SUPPORTED_LOCALES].sort();

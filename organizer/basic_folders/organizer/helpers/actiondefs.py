@@ -17,6 +17,7 @@ class ActiondefsHelper:
             "move_to_parent": self.make_move_to_parent_action(),
             "on_media_file_added": self.make_on_media_file_added_action(),
             "share_folder": self.make_share_folder_action(),
+            "popup_share_accounts": self.make_share_accounts_action(),
             "copy_shared_link": self.make_copy_shared_link_action(),
             "revoke_share": self.make_revoke_share_action(),
             "cleanup_empty_user": self.make_cleanup_empty_user_action(),
@@ -104,6 +105,26 @@ class ActiondefsHelper:
                         return;
                     }}
                     clapshot.callOrganizer("share_folder", {{id: folderId}});
+                """).strip()))
+
+    def make_share_accounts_action(self) -> clap.ActionDef:
+        # Per-folder popup (owner/admin): opens the client's share sheet to grant accounts access.
+        # The client listens for the "psyrev:share-accounts" event; folder_grants/share_accounts
+        # come with the listing data.
+        return clap.ActionDef(
+            ui_props=clap.ActionUiProps(
+                label=_("Share with accounts"),
+                icon=clap.Icon(fa_class=clap.IconFaClass(classes="fa fa-user-group", color=None)),
+                key_shortcut=None,
+                natural_desc=_("Choose which accounts can see this folder")),
+            action=clap.ScriptCall(
+                lang=clap.ScriptCallLang.JAVASCRIPT,
+                code=dedent("""
+                    var folder = _action_args.selected_items?.[0]?.folder;
+                    if (!folder?.id) { return; }
+                    window.dispatchEvent(new CustomEvent("psyrev:share-accounts", {
+                        detail: { folderId: Number(folder.id), title: folder.title, listingData: _action_args.listing_data }
+                    }));
                 """).strip()))
 
     def make_revoke_share_action(self) -> clap.ActionDef:

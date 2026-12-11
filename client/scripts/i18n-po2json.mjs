@@ -5,7 +5,7 @@
  * Output: { "<msgctxt><msgid>" | "<msgid>": "<translation>", ... }
  * Entries with an empty translation are omitted, so the runtime falls back to the msgid (English source).
  *
- * Usage:  node client/scripts/i18n-po2json.mjs i18n/po/fi.po > client/src/i18n/locales/fi.json
+ * Usage:  node client/scripts/i18n-po2json.mjs i18n/po/de.po > client/src/i18n/locales/de.json
  */
 import fs from 'node:fs';
 

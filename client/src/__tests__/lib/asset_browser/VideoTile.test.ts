@@ -78,8 +78,7 @@ describe('VideoTile', () => {
     
     expect(container.querySelector('.video-list-video')).toBeInTheDocument();
     expect(screen.getByText('Test Video Title')).toBeInTheDocument();
-    expect(screen.getByText('2023-12-01')).toBeInTheDocument();
-    expect(screen.getByText('test-video-1')).toBeInTheDocument();
+    expect(screen.getByText('Dec 1, 2023')).toBeInTheDocument();
   });
 
   it('should render with preview data', () => {
@@ -99,7 +98,7 @@ describe('VideoTile', () => {
     const { container } = render(VideoTile, { item: mediaFile });
     
     // Should render ScrubbableVideoThumb component
-    expect(container.querySelector('.flex-grow')).toBeInTheDocument();
+    expect(container.querySelector('.thumb')).toBeInTheDocument();
   });
 
   it('should render with visualization override when no preview data', () => {
@@ -122,7 +121,7 @@ describe('VideoTile', () => {
     });
     
     // Should render TileVisualizationOverride when no preview data but visualization exists
-    expect(container.querySelector('.flex-grow')).toBeInTheDocument();
+    expect(container.querySelector('.thumb')).toBeInTheDocument();
   });
 
   it('should display progress bar when transcoding', async () => {
@@ -149,7 +148,7 @@ describe('VideoTile', () => {
       expect(progressElement).toBeInTheDocument();
     });
 
-    const progressBar = container.querySelector('.bg-amber-500');
+    const progressBar = container.querySelector('.progress-fill');
     expect(progressBar).toBeInTheDocument();
     expect(progressBar).toHaveStyle('width: 50%');
   });
@@ -174,7 +173,7 @@ describe('VideoTile', () => {
     
     // Wait for initial progress bar to appear
     await vi.waitFor(() => {
-      const progressBar = container.querySelector('.bg-amber-500');
+      const progressBar = container.querySelector('.progress-fill');
       expect(progressBar).toBeInTheDocument();
       expect(progressBar).toHaveStyle('width: 25%');
     });
@@ -190,7 +189,7 @@ describe('VideoTile', () => {
     ]);
 
     await vi.waitFor(() => {
-      const progressBar = container.querySelector('.bg-amber-500');
+      const progressBar = container.querySelector('.progress-fill');
       expect(progressBar).toHaveStyle('width: 75%');
     });
   });
@@ -224,7 +223,7 @@ describe('VideoTile', () => {
     });
 
     // Should show progress for video-a only (30%)
-    const progressBar = container.querySelector('.bg-amber-500');
+    const progressBar = container.querySelector('.progress-fill');
     expect(progressBar).toBeInTheDocument();
     expect(progressBar).toHaveStyle('width: 30%');
   });
@@ -270,30 +269,47 @@ describe('VideoTile', () => {
 
     render(VideoTile, { item: mediaFile });
     
-    expect(screen.getByText('2023-07-15')).toBeInTheDocument();
+    expect(screen.getByText('Jul 15, 2023')).toBeInTheDocument();
   });
 
-  it('should handle missing date', () => {
+  it('shows no date line when the date is missing', () => {
     const mediaFile = createMediaFile({
       id: 'no-date',
       title: 'No Date Video',
       addedTime: undefined,
     });
 
-    render(VideoTile, { item: mediaFile });
-    
-    expect(screen.getByText('(no date)')).toBeInTheDocument();
+    const { container } = render(VideoTile, { item: mediaFile });
+
+    expect(container.querySelector('.sub')).not.toBeInTheDocument();
   });
 
-  it('should display media file ID', () => {
+  it('does not show the internal media file ID', () => {
     const mediaFile = createMediaFile({
       id: 'test-id-123',
       title: 'ID Test Video',
     });
 
     render(VideoTile, { item: mediaFile });
-    
-    expect(screen.getByText('test-id-123')).toBeInTheDocument();
+
+    expect(screen.queryByText('test-id-123')).not.toBeInTheDocument();
+  });
+
+  it('shows the duration like a player', () => {
+    const mediaFile = createMediaFile({ id: 'd', title: 'Dur', duration: { duration: 3734, totalFrames: 0, fps: '25' } as any });
+    render(VideoTile, { item: mediaFile });
+    expect(screen.getByText('1:02:14')).toBeInTheDocument();
+  });
+
+  it('offers a More button only when asked to', async () => {
+    const onmore = vi.fn();
+    const mediaFile = createMediaFile({ id: 'm', title: 'More Test' });
+    const { unmount } = render(VideoTile, { item: mediaFile });
+    expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
+    unmount();
+    render(VideoTile, { item: mediaFile, onmore });
+    screen.getByRole('button', { name: 'More' }).click();
+    expect(onmore).toHaveBeenCalledOnce();
   });
 
   it('should apply custom base color from visualization', () => {
@@ -339,7 +355,6 @@ describe('VideoTile', () => {
     // The component should display the media file data
     expect(container.querySelector('.video-list-video')).toBeInTheDocument();
     expect(screen.getByText('Data Test Video')).toBeInTheDocument();
-    expect(screen.getByText('data-test')).toBeInTheDocument();
   });
 
   it('should truncate long titles appropriately', () => {

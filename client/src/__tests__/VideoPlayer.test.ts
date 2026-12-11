@@ -213,6 +213,13 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
       expect(video).toBeInTheDocument();
     });
 
+    it('plays inline on phones, so comments stay reachable while the video runs', () => {
+      render(VideoPlayer, { props: { src: 'test-video.mp4' } });
+
+      const video = document.querySelector('video')!;
+      expect(video.hasAttribute('playsinline')).toBe(true);
+    });
+
     it('should render essential control buttons', () => {
       render(VideoPlayer, { props: { src: 'test-video.mp4' } });
 

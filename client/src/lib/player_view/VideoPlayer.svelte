@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { run, preventDefault } from 'svelte/legacy';
+    import { run } from 'svelte/legacy';
 
 
 import {acts} from '@tadashi/svelte-notification'
@@ -246,18 +246,30 @@ onDestroy(async () => {
 setInterval(() => { loop = videoElem?.loop }, 500);
 
 
-async function handleMove(e: MouseEvent | TouchEvent, target: EventTarget|null) {
-    if (!target) throw new Error("progress bar missing");
+// The position slider is a native range input: it keeps the pointer while dragging (also off
+// the track), handles taps and touch drags, and arrow keys, all as `input` events.
+function onSeekInput(e: Event) {
+    seekToFraction(parseFloat((e.currentTarget as HTMLInputElement).value));
+}
+
+// iOS Safari only moves a range input by dragging its handle; a tap on the track does nothing.
+// Jump to the tapped spot for touch and pen, then let the native drag take over.
+function onSeekPointerDown(e: PointerEvent) {
+    if (e.pointerType === 'mouse') return;
+    const el = e.currentTarget as HTMLInputElement;
+    const { left, width } = el.getBoundingClientRect();
+    if (!width) return;
+    const frac = Math.min(1, Math.max(0, (e.clientX - left) / width));
+    el.value = String(frac);
+    seekToFraction(frac);
+}
+
+async function seekToFraction(frac: number) {
     const effectiveDuration = getEffectiveDuration();
-    if (!effectiveDuration) return; // video not loaded yet
-    // Check for touch event using 'touches' property (TouchEvent global may not exist on desktop Safari)
-    const isTouch = 'touches' in e;
-    if (!isTouch && !(e.buttons & 1)) return; // mouse not down
+    if (!effectiveDuration || !Number.isFinite(frac)) return; // video not loaded yet
     const gen = ++scrubGen;
     videoElem.pause();
-    const clientX = isTouch ? (e as TouchEvent).touches[0].clientX : (e as MouseEvent).clientX;
-    const { left, right } = (target as HTMLProgressElement).getBoundingClientRect();
-    const newTime = effectiveDuration * (clientX - left) / (right - left);
+    const newTime = effectiveDuration * Math.min(1, Math.max(0, frac));
 
     // Use stepper for seeking (handles both HTML5 and Mediabunny modes)
     if (videoDecoder) {
@@ -276,7 +288,7 @@ async function handleMove(e: MouseEvent | TouchEvent, target: EventTarget|null) 
     if (videoElem) { videoElem.focus(); }
 }
 
-// Bumped on every scrub and playback start. In-flight handleMove() continuations compare
+// Bumped on every scrub and playback start. In-flight seekToFraction() continuations compare
 // against it and bail out when superseded, so their stale time/paused writes can't
 // yank the timeline back or pause a playback the user started in the meantime.
 let scrubGen = 0;
@@ -813,12 +825,13 @@ function handlePinClick(id: string) {
 	<div class="controls {isFullscreen ? 'fs ' + (controlsVisible ? 'shown' : 'hidden') : ''}">
 
 		<div class="timeline">
-			<progress value="{(time / getEffectiveDuration()) || 0}"
+			<input type="range" class="seek" min="0" max="1" step="any"
+				value={(time / getEffectiveDuration()) || 0}
+				style="--played: {((time / getEffectiveDuration()) || 0) * 100}%"
 				aria-label={$t("Position")}
-				onmousedown={preventDefault((e)=>handleMove(e as MouseEvent, e.target))}
-				onmousemove={(e)=>handleMove(e as MouseEvent, e.target)}
-				ontouchmove={preventDefault((e)=>handleMove(e as TouchEvent, e.target))}
-			></progress>
+				oninput={onSeekInput}
+				onpointerdown={onSeekPointerDown}
+			/>
             {#if loopStartTime>0 || loopEndTime>0}
                 <div class="loop-region" data-testid="loop-region" style="left: {loopStartTime/getEffectiveDuration()*100.0}%; width: {(loopEndTime-loopStartTime)/getEffectiveDuration()*100.0}%"></div>
             {/if}
@@ -924,28 +937,72 @@ function handlePinClick(id: string) {
     position: relative;
     height: 28px;
 }
-progress {
+/* Position slider: the round handle follows the suite's range sliders. The input fills the
+   whole 28px timeline row, so the handle is easy to hit and to grab on touch screens. */
+.seek {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 10px;
+    inset: 0;
     width: 100%;
-    height: 6px;
+    height: 28px;
+    margin: 0;
+    background: transparent;
     appearance: none;
-    border: 0;
-    border-radius: 999px;
-    overflow: hidden;
-    background: var(--border);
+    -webkit-appearance: none;
     cursor: pointer;
 }
-progress::-webkit-progress-bar {
+.seek::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) var(--played), var(--border) var(--played));
+}
+.seek::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
     background: var(--border);
 }
-progress::-webkit-progress-value {
+.seek::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
     background: var(--accent);
 }
-progress::-moz-progress-bar {
+.seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 120ms ease, background 120ms ease;
+}
+.seek::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 120ms ease, background 120ms ease;
+}
+.seek:hover::-webkit-slider-thumb,
+.seek:active::-webkit-slider-thumb,
+.seek:focus-visible::-webkit-slider-thumb {
+    transform: scale(1.2);
     background: var(--accent);
+}
+.seek:hover::-moz-range-thumb,
+.seek:active::-moz-range-thumb,
+.seek:focus-visible::-moz-range-thumb {
+    transform: scale(1.2);
+    background: var(--accent);
+}
+.seek:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .seek::-webkit-slider-thumb, .seek::-moz-range-thumb { transition: none; }
 }
 .loop-region {
     position: absolute;

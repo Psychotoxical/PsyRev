@@ -9,8 +9,8 @@
     "logo_url": "clapshot-logo.svg",
     "app_title": "Clapshot",
 
-    "default_locale": "en",
-    "supported_locales": ["en", "fr", "fi", "zh"],
+    "default_locale": "",
+    "supported_locales": ["en", "de"],
 
     "enable_mediabunny": true
 }

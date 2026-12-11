@@ -45,14 +45,14 @@ onMount(() => {
 });
 
 function fmtColorToCSS(c: Proto3.Color | null | undefined) {
-    if (!c) return "black";
+    if (!c) return "currentColor";
     return `rgb(${c.r},${c.g},${c.b})`;
 }
 </script>
 
 
 {#if !removed}
-<nav style="position: absolute; z-index: 30; top:{y}px; left:{x}px"
+<nav class="popup-nav" style="position: absolute; z-index: 30; top:{y}px; left:{x}px"
     bind:this={menu_el}
 >
     <div class="popupmenu">
@@ -73,7 +73,7 @@ function fmtColorToCSS(c: Proto3.Color | null | undefined) {
 </nav>
 {/if}
 
-<svelte:window onclick={hide} />
+<svelte:window onclick={hide} onkeydown={(e) => { if (e.key === 'Escape' && !removed) hide(); }} />
 
 
 <style>
@@ -81,59 +81,75 @@ function fmtColorToCSS(c: Proto3.Color | null | undefined) {
     padding: 0;
     margin: 0;
 }
-.popupmenu{
+.popupmenu {
     display: inline-flex;
-    border: 1px #999 solid;
-    min-width: 170px;
+    flex-direction: column;
+    min-width: 200px;
     width: max-content;
     white-space: nowrap;
-    background-color: #fff;
-    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
     overflow: hidden;
-    flex-direction: column;
-    box-shadow: 0px 0px 8px 0px rgba(0,0,0,0.75);
 }
-.popupmenu ul{
+.popupmenu ul {
     margin: 6px;
 }
-ul li{
+ul li {
     display: block;
     list-style-type: none;
-    width: 1fr;
 }
-ul li button{
-    font-size: 1rem;
-    color: #222;
+ul li button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     width: 100%;
-    height: 30px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--text);
+    font: 500 14px var(--font-ui);
     text-align: left;
-    border: 0px;
-    background-color: #fff;
+    cursor: pointer;
 }
-ul li button:hover{
-    color: #000;
-    text-align: left;
-    border-radius: 5px;
-    background-color: #ddd;
+ul li button:hover,
+ul li button:focus-visible {
+    background: var(--bg-hover);
 }
-ul li button i{
-    padding: 0px 15px 0px 10px;
+ul li button i {
+    width: 18px;
+    text-align: center;
+    color: var(--text-2);
 }
-ul li button i.fa-square{
-    color: #fff;
-}
-ul li button:hover > i.fa-square{
-    color: #eee;
-}
-ul li button:hover > i.warning{
-    color: crimson;
-}
-:global(ul li button.info:hover){
-    color: navy;
-}
-hr{
+hr {
     border: none;
-    border-bottom: 1px solid #ccc;
-    margin: 5px 0px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin: 6px 4px;
+}
+
+/* Phones: the menu becomes a sheet at the bottom of the screen */
+@media (max-width: 599px) {
+    .popup-nav {
+        position: fixed !important;
+        top: auto !important;
+        left: 0 !important;
+        right: 0;
+        bottom: 0;
+        z-index: 60 !important;
+    }
+    .popupmenu {
+        display: flex;
+        width: 100%;
+        border-radius: var(--radius) var(--radius) 0 0;
+        border-bottom: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    ul li button {
+        min-height: 52px;
+        font-size: 16px;
+    }
 }
 </style>

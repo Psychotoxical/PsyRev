@@ -6,6 +6,11 @@ import { fade } from "svelte/transition";
 
 import { videoIsReady } from '@/stores';
 import { t } from '@/i18n';
+import Undo2 from '@lucide/svelte/icons/undo-2';
+import Redo2 from '@lucide/svelte/icons/redo-2';
+import Clock from '@lucide/svelte/icons/clock';
+import PenLine from '@lucide/svelte/icons/pen-line';
+import SendHorizontal from '@lucide/svelte/icons/send-horizontal';
 
 
 interface Props {
@@ -59,70 +64,146 @@ function onTextChange(e: any) {
 </script>
 
 
-<div class="relative">
-    <!-- Color selector -->
+<div class="composer-wrap">
     {#if drawMode}
-        <div class="absolute w-full top-[-3em] bg-gray-900 h-10 rounded-md flex place-content-center" transition:fade="{{duration: 100}}">
-            <button type="button" class="fas fa-undo text-gray-500 hover:text-gray-100 active:text-gray-400 inline-block w-10 h-10 mx-2 rounded-lg" title={$t("Undo", { context: "comment" })} aria-label={$t("Undo", { context: "comment" })} onclick={()=>onUndoRedo(true)}></button>
-            <button type="button" class="fas fa-redo text-gray-500 hover:text-gray-100 active:text-gray-400 inline-block w-10 h-10 mx-2 rounded-lg" title={$t("Redo", { context: "comment" })} aria-label={$t("Redo", { context: "comment" })} onclick={()=>onUndoRedo(false)}></button>
-
+        <div class="palette" transition:fade="{{duration: 100}}">
+            <button type="button" class="tool" title={$t("Undo", { context: "comment" })} aria-label={$t("Undo", { context: "comment" })} onclick={()=>onUndoRedo(true)}><Undo2 size={18} aria-hidden="true"/></button>
+            <button type="button" class="tool" title={$t("Redo", { context: "comment" })} aria-label={$t("Redo", { context: "comment" })} onclick={()=>onUndoRedo(false)}><Redo2 size={18} aria-hidden="true"/></button>
             {#each ["red", "green", "blue", "cyan", "yellow", "black", "white"] as c}
-                <button type="button" class="{(curColor==c) ? 'border-2 border-gray-100' : 'border border-gray-600'}  inline-block w-6 h-6 m-2 rounded-lg" style="background: {c};" aria-label="Select {c} color" onclick={() => onColorSelected(c)}></button>
+                <button type="button" class="swatch" class:active={curColor==c} style="background: {c};" aria-label={$t("Color {color}", { color: c })} aria-pressed={curColor==c} onclick={() => onColorSelected(c)}></button>
             {/each}
         </div>
     {/if}
 
-    <form onsubmit={preventDefault(onClickSend)} class="flex justify-left rounded-lg shadow-lg bg-gray-800 text-left p-2 w-full" >
+    <form onsubmit={preventDefault(onClickSend)} class="composer">
+        {#if $videoIsReady}
+            <button type="button"
+                id="timedCommentButton"
+                class="pin"
+                class:on={timedComment}
+                title={$t("Comment is time specific?")}
+                aria-label={$t("Comment is time specific?")}
+                aria-pressed={timedComment}
+                disabled={drawMode}
+                onclick={() => timedComment = !timedComment}>
+                <Clock size={18} aria-hidden="true"/>
+            </button>
+        {/if}
 
         <input
             bind:value={inputText}
             oninput={onTextChange}
-            class="flex-1 p-2 bg-gray-700 rounded-lg" placeholder={timedComment ? $t("Add a comment - at current time...") : $t("Add a comment...")} />
+            aria-label={$t("Comment")}
+            placeholder={timedComment ? $t("Add a comment - at current time...") : $t("Add a comment...")} />
 
         {#if $videoIsReady}
             <button type="button"
-                id="timedCommentButton"
-                title={$t("Comment is time specific?")}
-                class="scale-90 {timedComment ? 'text-amber-600' : 'text-gray-500'}"
-                disabled={drawMode}
-                onclick={() => timedComment = !timedComment}>
-                <span class="fa-stack">
-                    <i class="fa-solid fa-stopwatch fa-stack-2x"></i>
-                    {#if !timedComment}
-                        <i class="fa-solid fa-x fa-stack-2x text-red-800"></i>
-                    {/if}
-                </span>
-            </button>
-
-            <button type="button"
+                class="tool"
+                class:on={drawMode}
+                aria-pressed={drawMode}
                 onclick={onClickDraw}
-                class="{drawMode ? 'border-2' : ''} fas fa-pen-fancy inline-block h-9 px-3 py-2.5 ml-2 bg-cyan-700 text-white rounded-lg shadow-md hover:bg-cyan-500 hover:shadow-lg focus:bg-cyan-700 focus:shadow-lg focus:outline-none focus:ring-0 active:shadow-lg transition duration-150 ease-in-out"
                 title={$t("Draw on video")} aria-label={$t("Draw on video")}>
+                <PenLine size={18} aria-hidden="true"/>
             </button>
         {/if}
 
         <button type="submit"
             id="sendButton"
+            class="send"
             disabled={!inputText && !drawMode}
-            class="inline-block h-9 px-4 py-2 ml-2 text-sm bg-blue-700 text-white rounded-lg shadow-md hover:bg-blue-500 hover:shadow-lg focus:bg-blue-700 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-blue-800 active:shadow-lg transition duration-150 ease-in-out">
-            {$t("Send", { context: "comment" })}
+            aria-label={$t("Send", { context: "comment" })}
+            title={$t("Send", { context: "comment" })}>
+            <SendHorizontal size={18} aria-hidden="true"/>
         </button>
-
     </form>
 </div>
 
 
 <style>
-
-button {
-    transition: 0.1s ease-in-out;
+.composer-wrap {
+    position: relative;
 }
-#sendButton:disabled {
-    opacity: 0.5;
-    background-color: gray;
+.palette {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 8px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-md);
 }
-#timedCommentButton:disabled {
-    opacity: 0.5;
+.swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+}
+.swatch.active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--accent);
+}
+.composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: 16px var(--font-ui);
+}
+input::placeholder {
+    color: var(--muted);
+}
+input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+.tool,
+.pin,
+.send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+.tool:hover,
+.pin:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+}
+.tool.on,
+.pin.on {
+    background: var(--accent-dim);
+    color: var(--accent);
+}
+.send {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+.send:disabled,
+.pin:disabled {
+    opacity: 0.45;
     cursor: not-allowed;
 }
 </style>

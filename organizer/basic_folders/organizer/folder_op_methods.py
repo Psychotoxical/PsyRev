@@ -11,7 +11,7 @@ import clapshot_grpc.proto.clapshot.organizer as org
 
 import sqlalchemy
 from sqlalchemy import orm
-from .database.models import DbFolder, DbFolderItems, DbMediaFile, DbUser
+from .database.models import DbFolder, DbFolderGrant, DbFolderItems, DbMediaFile, DbUser
 
 from organizer.config import PATH_COOKIE_NAME
 
@@ -176,6 +176,8 @@ async def _recursive_set_folder_owner(dbs: orm.Session, folder_id: int, new_owne
     # Update subfolders
     sub_ids = dbs.query(DbFolderItems.subfolder_id).filter(DbFolderItems.folder_id == folder_id, DbFolderItems.subfolder_id != None).all()  # noqa: E711
     for subi in sub_ids:
+        if subi[0] is None:
+            continue
         log.debug(f"Recursing to subfolder '{subi[0]}'")
         await _recursive_set_folder_owner(dbs, subi[0], new_owner_id, seen, log)
 
@@ -194,6 +196,11 @@ async def _cleanup_empty_user(dbs: orm.Session, user_id: str, log: Logger) -> bo
 
     Returns True if user was deleted, False if they still have content.
     """
+    # Accounts that watch folders shared with them have no media of their own but are not empty
+    if dbs.query(DbFolderGrant).filter(DbFolderGrant.user_id == user_id).count() > 0:
+        log.debug(f"User '{user_id}' has folders shared with them, not deleting")
+        return False
+
     # Check if user has any media files
     media_count = dbs.query(DbMediaFile).filter(DbMediaFile.user_id == user_id).count()
     if media_count > 0:

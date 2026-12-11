@@ -36,7 +36,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
       });
 
       // Should render the pin elements
-      const pin = screen.getByRole('link');
+      const pin = screen.getByRole('button');
       expect(pin).toBeInTheDocument();
     });
 
@@ -45,7 +45,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         props: {}
       });
 
-      const pin = screen.getByRole('link');
+      const pin = screen.getByRole('button');
       expect(pin).toBeInTheDocument();
       expect(pin).toHaveAttribute('title', ': '); // default username and comment are empty
     });
@@ -74,7 +74,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       expect(sphere).toHaveAttribute('title', 'john_doe: This is a test comment');
     });
 
@@ -88,12 +88,10 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const line = container.querySelector('.line');
-      const sphere = container.querySelector('.sphere');
-      
-      // Both should have the same color based on username (using actual mock result)
-      expect(line).toHaveStyle('background-color: #00ff00'); // Based on our mock implementation
-      expect(sphere).toHaveStyle('background-color: #00ff00');
+      // The dot takes the username colour (mock returns #00ff00)
+      const pin = container.querySelector('.pin') as HTMLElement;
+      expect(pin.style.getPropertyValue('--pin-color')).toBe('#00ff00');
+      expect(container.querySelector('.dot')).toBeInTheDocument();
     });
   });
 
@@ -111,7 +109,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       await mockUser.click(sphere);
 
       expect(onClickMock).toHaveBeenCalledOnce();
@@ -131,7 +129,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       sphere.focus();
       await mockUser.keyboard('{Enter}');
 
@@ -152,11 +150,10 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       sphere.focus();
       
-      // Test various keys that should not trigger click
-      await mockUser.keyboard('{Space}');
+      // Keys other than Enter/Space must not trigger the pin (Space activates a button natively)
       await mockUser.keyboard('{Escape}');
       await mockUser.keyboard('{Tab}');
       await mockUser.keyboard('a');
@@ -191,7 +188,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
       });
 
       // Click first pin
-      const spheres = screen.getAllByRole('link');
+      const spheres = screen.getAllByRole('button');
       await mockUser.click(spheres[0]);
 
       expect(onClickMock1).toHaveBeenCalledWith({ id: 'first-pin' });
@@ -216,9 +213,10 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
-      expect(sphere).toHaveAttribute('tabindex', '0');
-      expect(sphere).toHaveAttribute('role', 'link');
+      const sphere = screen.getByRole('button');
+      expect(sphere.tagName).toBe('BUTTON');
+      sphere.focus();
+      expect(sphere).toHaveFocus();
     });
 
     it('should have proper ARIA attributes', () => {
@@ -231,7 +229,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       expect(sphere).toHaveAttribute('title', 'ariauser: ARIA test comment');
     });
   });
@@ -250,7 +248,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       await mockUser.click(sphere);
 
       expect(onClickMock).toHaveBeenCalledWith({ id: '' });
@@ -269,7 +267,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       await mockUser.click(sphere);
 
       // Should not crash and should call callback with default empty string id
@@ -287,7 +285,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       
       // Should render without error
       expect(sphere).toBeInTheDocument();
@@ -360,7 +358,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       expect(sphere).toHaveAttribute('title', `${longUsername}: ${longComment}`);
       expect(sphere).toBeInTheDocument();
     });
@@ -378,7 +376,7 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
         }
       });
 
-      const sphere = screen.getByRole('link');
+      const sphere = screen.getByRole('button');
       expect(sphere).toHaveAttribute('title', `${specialUsername}: ${specialComment}`);
     });
   });
@@ -395,12 +393,10 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
       });
 
       const pin = container.querySelector('.pin');
-      const line = container.querySelector('.line');
-      const sphere = container.querySelector('.sphere');
+      const dot = container.querySelector('.dot');
 
       expect(pin).toHaveClass('pin');
-      expect(line).toHaveClass('line');
-      expect(sphere).toHaveClass('sphere');
+      expect(dot).toHaveClass('dot');
     });
 
     it('should have proper positioning styles', () => {
@@ -417,6 +413,17 @@ describe('CommentTimelinePin.svelte - Post-Migration (Callback Props)', () => {
       // Just check that the pin element exists and has some basic styles
       expect(pin).toBeInTheDocument();
       expect(pin).toHaveClass('pin');
+    });
+  });
+
+  describe('PsyRev pin', () => {
+    it('is a labelled button at its position that jumps to the comment', async () => {
+      const onclick = vi.fn();
+      render(CommentTimelinePin, { props: { id: 'c1', username: 'Band', comment: 'Louder', x_loc: 0.25, onclick } });
+      const pin = screen.getByRole('button', { name: 'Band: Louder' });
+      expect(pin.style.left).toBe('25%');
+      await mockUser.click(pin);
+      expect(onclick).toHaveBeenCalledWith({ id: 'c1' });
     });
   });
 });

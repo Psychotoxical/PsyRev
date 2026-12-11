@@ -30,6 +30,13 @@ let progressBar: HTMLProgressElement | undefined = $state();
 let statusTxt: string = $state("");
 let uploadingNow: boolean = $state(false);
 let form: HTMLFormElement | undefined;
+let inputElement: HTMLInputElement | undefined = $state();
+let percent: number = $state(0);
+
+/** Opens the system file picker (the drop area itself does not react to clicks). */
+export function openPicker() {
+    inputElement?.click();
+}
 
 function afterUpload()
 {
@@ -46,24 +53,26 @@ function progressHandler(event: ProgressEvent<XMLHttpRequestEventTarget>)
 {
     uploadingNow = true;
     // loaded_total = "Uploaded " + event.loaded + " bytes of " + event.total;
-    var percent = (event.loaded / event.total) * 100;
-    if (progressBar) progressBar.value = Math.round(percent);
-    statusTxt = $t("{percent}% uploaded... please wait", { percent: Math.round(percent) });
+    percent = Math.round((event.loaded / event.total) * 100);
+    if (progressBar) progressBar.value = percent;
+    statusTxt = $t("Uploading · {percent} %", { percent });
 }
 
 function completeHandler(event: ProgressEvent<XMLHttpRequestEventTarget>) {
-    statusTxt = (event.target as any).responseText;
+    const ok = (event.target as XMLHttpRequest).status < 400;
+    statusTxt = ok ? $t("Uploaded. Processing starts shortly.") : $t("Upload failed. Try again.");
+    percent = 100;
     if (progressBar) progressBar.value = 100;
     afterUpload();
 }
 
 function errorHandler(_event: ProgressEvent<XMLHttpRequestEventTarget>) {
-    statusTxt = $t("Upload Failed");
+    statusTxt = $t("Upload failed. Try again.");
     afterUpload();
 }
 
 function abortHandler(_event: ProgressEvent<XMLHttpRequestEventTarget>) {
-    statusTxt = $t("Upload Aborted");
+    statusTxt = $t("Upload cancelled");
     afterUpload();
 }
 
@@ -104,44 +113,81 @@ function onDropFiles(e: any) {
 }
 </script>
 
-
-<div class="w-full h-full inline-block p-0 m-0">
-    <div class="w-full h-full" class:display-none={uploadingNow} >
-        <Dropzone
-            accept={['video/*', 'image/*', 'audio/*']}
-            disableDefaultStyles={true}
-            containerClasses="custom-dropzone {dragActive ? 'drag-active' : ''}"
-            containerStyles = "borderColor: '#fff', color: '#90cdf4'"
-            on:drop={onDropFiles}
-            on:dragenter={() => { dragActive = true; }}
-            on:dragleave={() => { dragActive = false; }}
-        >
-          {#if uploadingNow}
-            <div class="p-2">
-                <progress bind:this={progressBar} value="0" max="100" class="w-[90%] m-2"></progress>
-                <div class="text-xs overflow-ellipsis break-words">{statusTxt}</div>
+<div class="upload-area">
+    <Dropzone
+        accept={['video/*', 'image/*', 'audio/*']}
+        disableDefaultStyles={true}
+        noClick={true}
+        noKeyboard={true}
+        bind:inputElement
+        containerClasses="custom-dropzone {dragActive ? 'drag-active' : ''}"
+        on:drop={onDropFiles}
+        on:dragenter={() => { dragActive = true; }}
+        on:dragleave={() => { dragActive = false; }}
+    >
+        {#if uploadingNow}
+            <div class="status" role="status">
+                <span>{statusTxt}</span>
+                <progress bind:this={progressBar} value={percent} max="100" aria-label={$t("Upload progress")}></progress>
             </div>
-          {:else}
-            {@render children?.()}
-          {/if}
-        </Dropzone>
-    </div>
+        {/if}
+        {@render children?.()}
+        {#if dragActive}
+            <div class="drop-hint" aria-hidden="true">{$t("Drop to upload")}</div>
+        {/if}
+    </Dropzone>
 </div>
 
-
 <style>
+.upload-area {
+    position: relative;
+}
 :global(.custom-dropzone) {
-    text-align: center;
-    background-color: rgb(15, 23, 42);
-    color: #64748b;
-    width: 100%;
-    height: 100%;
-
+    position: relative;
+    min-height: 160px;
+    border-radius: var(--radius);
+    outline: none;
 }
 :global(.custom-dropzone.drag-active) {
-    border-color: #90cdf4;
-    color: #9fd0ee;
-    background-color: rgb(25, 33, 52);
-    transition: background-color 0.1s ease-in-out
+    box-shadow: 0 0 0 2px var(--accent);
+    background: var(--accent-dim);
+}
+.drop-hint {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 600 16px var(--font-ui);
+    color: var(--accent);
+    pointer-events: none;
+}
+.status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    font-size: 14px;
+    color: var(--text-2);
+}
+progress {
+    flex: 1;
+    height: 6px;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--bg-hover);
+}
+progress::-webkit-progress-bar {
+    background: var(--bg-hover);
+}
+progress::-webkit-progress-value {
+    background: var(--accent);
+}
+progress::-moz-progress-bar {
+    background: var(--accent);
 }
 </style>

@@ -158,7 +158,7 @@ describe('VideoPlayer + CommentTimelinePin Integration', () => {
     });
 
     // VideoPlayer should render
-    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Video player' })).toBeInTheDocument();
     
     // No comment pins should be present
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -193,7 +193,7 @@ describe('VideoPlayer + CommentTimelinePin Integration', () => {
     });
 
     // Should render comment pins
-    const pins = screen.getAllByRole('link');
+    const pins = screen.getAllByRole('button', { name: /^[\w-]+: / });
     expect(pins).toHaveLength(2);
 
     // Check tooltips contain comment info
@@ -223,7 +223,7 @@ describe('VideoPlayer + CommentTimelinePin Integration', () => {
     });
 
     // Find and click the comment pin
-    const pin = screen.getByRole('link');
+    const pin = screen.getByRole('button', { name: /^[\w-]+: / });
     await mockUser.click(pin);
 
     // Should dispatch the commentPinClicked event with correct id
@@ -254,7 +254,7 @@ describe('VideoPlayer + CommentTimelinePin Integration', () => {
     });
 
     // Find the comment pin and navigate to it with keyboard
-    const pin = screen.getByRole('link');
+    const pin = screen.getByRole('button', { name: /^[\w-]+: / });
     pin.focus();
     await mockUser.keyboard('{Enter}');
 
@@ -300,7 +300,7 @@ describe('VideoPlayer + CommentTimelinePin Integration', () => {
     });
 
     // Should only render comments with timecode, and in sorted order
-    const pins = screen.getAllByRole('link');
+    const pins = screen.getAllByRole('button', { name: /^[\w-]+: / });
     expect(pins).toHaveLength(2); // Only comments with timecode
 
     // Check that they are in chronological order by tooltip content
@@ -316,7 +316,7 @@ describe('VideoPlayer + CommentTimelinePin Integration', () => {
     });
 
     // Should render VideoPlayer without errors
-    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Video player' })).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
@@ -340,7 +340,7 @@ describe('VideoPlayer + CommentTimelinePin Integration', () => {
     });
 
     // Should have one pin initially
-    const pins = screen.getAllByRole('link');
+    const pins = screen.getAllByRole('button', { name: /^[\w-]+: / });
     expect(pins).toHaveLength(1);
     expect(pins[0]).toHaveAttribute('title', 'initialuser: Initial comment');
   });

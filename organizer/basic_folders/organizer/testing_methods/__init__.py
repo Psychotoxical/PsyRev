@@ -2251,3 +2251,21 @@ from organizer.testing_methods.version_sets import (  # noqa: F401
     org_test__version_set__set_active_version_sends_refresh_hint,  # noqa: F401
     org_test__version_set__tile_rendering,  # noqa: F401
 )
+
+# Per-account folder grant tests (see folder_grants.py)
+from organizer.testing_methods.folder_grants import (  # noqa: F401
+    org_test__folder_grants__band_lands_on_granted,  # noqa: F401
+    org_test__folder_grants__no_upload_or_changes,  # noqa: F401
+    org_test__folder_grants__non_owner_cannot_grant,  # noqa: F401
+    org_test__folder_grants__revoke_takes_effect,  # noqa: F401
+    org_test__folder_grants__subfolders_reachable,  # noqa: F401
+    org_test__folder_grants__ungranted_url_falls_back_to_root,  # noqa: F401
+    org_test__folder_grants__visible_in_granted_page,  # noqa: F401
+    org_test__folder_grants__cleanup_keeps_viewers,  # noqa: F401
+    org_test__folder_grants__granted_flag_must_be_boolean,  # noqa: F401
+    org_test__folder_grants__dropped_with_account,  # noqa: F401
+)
+from .folder_navigation import (  # noqa: E402
+    org_test__folder_navigation__url_path_becomes_current,  # noqa: F401
+    org_test__folder_navigation__foreign_url_path_not_kept,  # noqa: F401
+)

@@ -139,7 +139,7 @@ describe('CommentInput.svelte', () => {
       const timedButton = screen.getByTitle('Comment is time specific?');
       
       // Should start in timed mode (amber color)
-      expect(timedButton).toHaveClass('text-amber-600');
+      expect(timedButton).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByPlaceholderText('Add a comment - at current time...')).toBeInTheDocument();
       
       await mockUser.click(timedButton);
@@ -185,12 +185,12 @@ describe('CommentInput.svelte', () => {
       const drawButton = screen.getByTitle('Draw on video');
       
       // Should start with draw mode off (no border)
-      expect(drawButton).not.toHaveClass('border-2');
+      expect(drawButton).toHaveAttribute('aria-pressed', 'false');
       
       await mockUser.click(drawButton);
       
       // Should toggle draw mode on (with border)
-      expect(drawButton).toHaveClass('border-2');
+      expect(drawButton).toHaveAttribute('aria-pressed', 'true');
       expect(eventSpy).toHaveBeenCalledWith(
         { action: 'draw', is_draw_mode: true }
       );
@@ -272,7 +272,7 @@ describe('CommentInput.svelte', () => {
       const redButton = screen.getAllByRole('button').find(button => 
         button.style.background === 'red'
       );
-      expect(redButton).toHaveClass('border-2', 'border-gray-100');
+      expect(redButton).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('should dispatch color_select event when color is clicked', async () => {
@@ -309,14 +309,14 @@ describe('CommentInput.svelte', () => {
       );
       
       // Red should start selected
-      expect(redButton).toHaveClass('border-2', 'border-gray-100');
-      expect(greenButton).toHaveClass('border', 'border-gray-600');
+      expect(redButton).toHaveAttribute('aria-pressed', 'true');
+      expect(greenButton).toHaveAttribute('aria-pressed', 'false');
       
       await mockUser.click(greenButton!);
       
       // Green should now be selected
-      expect(greenButton).toHaveClass('border-2', 'border-gray-100');
-      expect(redButton).toHaveClass('border', 'border-gray-600');
+      expect(greenButton).toHaveAttribute('aria-pressed', 'true');
+      expect(redButton).toHaveAttribute('aria-pressed', 'false');
     });
   });
 
@@ -444,7 +444,7 @@ describe('CommentInput.svelte', () => {
       const textInput = screen.getByPlaceholderText('Add a comment - at current time...');
       await mockUser.type(textInput, 'Test comment');
       
-      expect(drawButton).toHaveClass('border-2'); // Draw mode active
+      expect(drawButton).toHaveAttribute('aria-pressed', 'true'); // Draw mode active
       expect((textInput as HTMLInputElement).value).toBe('Test comment');
       
       const sendButton = screen.getByRole('button', { name: /send/i });
@@ -452,7 +452,7 @@ describe('CommentInput.svelte', () => {
       
       // Should reset state
       expect((textInput as HTMLInputElement).value).toBe('');
-      expect(drawButton).not.toHaveClass('border-2'); // Draw mode deactivated
+      expect(drawButton).toHaveAttribute('aria-pressed', 'false'); // Draw mode deactivated
     });
   });
 
@@ -470,12 +470,12 @@ describe('CommentInput.svelte', () => {
       });
       
       const drawButton = screen.getByTitle('Draw on video');
-      expect(drawButton).not.toHaveClass('border-2');
+      expect(drawButton).toHaveAttribute('aria-pressed', 'false');
       
       component.forceDrawMode(true);
       
       await waitFor(() => {
-        expect(drawButton).toHaveClass('border-2');
+        expect(drawButton).toHaveAttribute('aria-pressed', 'true');
       });
       
       // forceDrawMode doesn't dispatch events, it just sets the state
@@ -490,14 +490,14 @@ describe('CommentInput.svelte', () => {
       
       const drawButton = screen.getByTitle('Draw on video');
       await waitFor(() => {
-        expect(drawButton).toHaveClass('border-2');
+        expect(drawButton).toHaveAttribute('aria-pressed', 'true');
       });
       
       // Then deactivate
       component.forceDrawMode(false);
       
       await waitFor(() => {
-        expect(drawButton).not.toHaveClass('border-2');
+        expect(drawButton).toHaveAttribute('aria-pressed', 'false');
       });
     });
   });
@@ -541,7 +541,7 @@ describe('CommentInput.svelte', () => {
       await mockUser.click(drawButton);
       
       // Should end up in working state - draw mode disabled, timed mode forced back
-      expect(drawButton).not.toHaveClass('border-2');
+      expect(drawButton).toHaveAttribute('aria-pressed', 'false');
       expect(screen.getByPlaceholderText('Add a comment - at current time...')).toBeInTheDocument();
     });
 

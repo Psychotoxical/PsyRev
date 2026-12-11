@@ -13,8 +13,12 @@ from organizer.utils import folder_path_to_uri_arg
 import organizer.metaplugin as mp
 
 from .folders import FoldersHelper, version_number, VERSION_BADGE_COLOR, VERSION_ACTIVE_COLOR
-from .l10n import _, pgettext
+from .l10n import _, pgettext, ngettext
+from .grants import covering_grant_folder, granted_root_folders, list_grants_for_folder
 from organizer.database.models import DbMediaFile, DbFolder, DbUser
+
+# Page id of the "Shared with me" overview. Folders opened from there get "granted.<path>" as page id.
+GRANTED_PAGE_ID = "granted"
 
 
 class PagesHelper:
@@ -42,16 +46,49 @@ class PagesHelper:
 
         pg_items: list[clap.PageItem] = []
 
-        pg_items.append(clap.PageItem(html=_make_breadcrumbs_html(folder_path, ses.user.id, user_root_folder.id)))
+        crumbs = make_breadcrumbs(folder_path, user_root_folder.id)
 
         folder_db_items = await self.folders_helper.fetch_folder_contents(cur_folder, ses)
-        pg_items.extend(await self._make_folder_listing(folder_db_items, cur_folder, parent_folder, ses))
+        pg_items.extend(await self._make_folder_listing(folder_db_items, cur_folder, parent_folder, ses, crumbs))
 
         if ses.is_admin and len(folder_path) == 1:
             await self._admin_show_all_user_homes(ses, cur_folder, pg_items)
 
         page_id = folder_path_to_uri_arg([f.id for f in folder_path])
-        return org.ClientShowPageRequest(sid=ses.sid, page_items=pg_items, page_id=page_id, page_title=cur_folder.title)
+        if folder_path[0].user_id != ses.user.id and not ses.is_admin:
+            with self.db_new_session() as dbs:
+                if covering_grant_folder(dbs, folder_path[0].id, ses.user.id) is not None:
+                    page_id = f"{GRANTED_PAGE_ID}.{page_id}"
+        return org.ClientShowPageRequest(sid=ses.sid, page_items=pg_items, page_id=page_id, page_title=crumbs[-1]["title"])
+
+
+    async def construct_granted_page(self, ses: org.UserSessionData) -> org.ClientShowPageRequest:
+        """
+        "Shared with me": the folders other accounts have granted to this user, read-only.
+        """
+        with self.db_new_session() as dbs:
+            folders = granted_root_folders(dbs, ses.user.id)
+            dbs.expunge_all()
+
+        items = [await self.folders_helper.folder_to_page_item(f, [], ses) for f in folders]
+        listing = clap.PageItemFolderListing(
+            items = items,
+            popup_actions = [],
+            listing_data = {"folder_meta": _folder_meta(0, len(folders))},
+            allow_reordering = False,
+            allow_upload = False,
+            media_file_added_action = None)
+
+        pg_items = [clap.PageItem(folder_listing=listing)]
+        if not folders:
+            pg_items.append(clap.PageItem(html=f'<p class="empty-note">{html_escape(_("Nothing has been shared with you yet."))}</p>'))
+
+        return org.ClientShowPageRequest(sid=ses.sid, page_items=pg_items, page_id=GRANTED_PAGE_ID, page_title=_("Shared with me"))
+
+
+    def has_granted_folders(self, ses: org.UserSessionData) -> bool:
+        with self.db_new_session() as dbs:
+            return len(granted_root_folders(dbs, ses.user.id)) > 0
 
 
     async def _admin_show_all_user_homes(self, ses: org.UserSessionData, cur_folder: DbFolder, pg_items: list[clap.PageItem]):
@@ -103,13 +140,14 @@ class PagesHelper:
 
             pg_items.append(clap.PageItem(folder_listing=user_folder_listing))
 
-            # Add batch cleanup button
+            # Add batch cleanup button (styled by the client's shared .ui-btn classes)
             confirm_msg = _("This will delete ALL users who have no media files and only empty root folders.\n\nComments from deleted users will be preserved but marked as from deleted users.\n\nAre you sure?")
+            cleanup_label = html_escape(_("Delete all users without media"))
             pg_items.append(clap.PageItem(html=f"""
-                <div style="margin-top: 2em;">
-                    <button onclick="if(confirm({json.dumps(confirm_msg)})) {{ clapshot.callOrganizer('cleanup_empty_user', {{folder_id: '*'}}); }}"
-                            style="background-color: #7f4f26; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold;">
-                        🗑️ {_("Delete all users without media")}
+                <div class="admin-cleanup">
+                    <button type="button" class="ui-btn ui-btn--danger"
+                            onclick="if(confirm({html_escape(json.dumps(confirm_msg))})) {{ clapshot.callOrganizer('cleanup_empty_user', {{folder_id: '*'}}); }}">
+                        {cleanup_label}
                     </button>
                 </div>
             """))
@@ -120,14 +158,30 @@ class PagesHelper:
             folder_db_items: list[DbMediaFile | DbFolder],
             cur_folder: DbFolder,
             parent_folder: Optional[DbFolder],
-            ses: org.UserSessionData) -> list[clap.PageItem]:
+            ses: org.UserSessionData,
+            crumbs: Optional[list[dict]] = None) -> list[clap.PageItem]:
         """
         Make a folder listing for given folder and its contents.
         """
-        popup_actions = ["popup_builtin_rename", "popup_builtin_trash"]
-        listing_data = {"folder_id": str(cur_folder.id)}
+        # Other people's folders (granted or shared by link) are read-only: open, watch, comment.
+        can_edit = cur_folder.user_id == ses.user.id or ses.is_admin
 
-        if parent_folder:
+        popup_actions = ["popup_builtin_rename", "popup_builtin_trash"] if can_edit else []
+        listing_data = {"folder_id": str(cur_folder.id)}
+        if crumbs is not None:
+            listing_data["breadcrumbs"] = json.dumps(crumbs)
+        listing_data["folder_meta"] = _folder_meta(
+            sum(1 for i in folder_db_items if isinstance(i, DbMediaFile)),
+            sum(1 for i in folder_db_items if isinstance(i, DbFolder)))
+
+        if can_edit:
+            # Who each folder here (and the current one) is shared with, for the share sheet
+            with self.db_new_session() as dbs:
+                grant_ids = [cur_folder.id] + [i.id for i in folder_db_items if isinstance(i, DbFolder)]
+                listing_data["folder_grants"] = json.dumps(
+                    {str(fid): users for fid in grant_ids if (users := list_grants_for_folder(dbs, fid))})
+
+        if parent_folder and can_edit:
             # If not in root folder, add "move to parent" action to all items
             popup_actions.append("move_to_parent")
             listing_data["parent_folder_id"] = str(parent_folder.id)
@@ -175,10 +229,10 @@ class PagesHelper:
                         icon = base_icon.icon,
                         badges = [clap.PageItemFolderListingItemVisualizationBadge(text=f"v{n}", color=VERSION_BADGE_COLOR)],
                         base_color = VERSION_ACTIVE_COLOR if itm.id == vset_active_id else None)
-                    listing_items.append(await media_file_to_page_item(itm.id, popup_actions + ["set_active_version"], vis=vis))
+                    listing_items.append(await media_file_to_page_item(itm.id, popup_actions + (["set_active_version"] if can_edit else []), vis=vis))
                 else:
                     # Media files in a normal folder can be grouped into a new version set.
-                    listing_items.append(await media_file_to_page_item(itm.id, popup_actions + ["make_versioned"]))
+                    listing_items.append(await media_file_to_page_item(itm.id, popup_actions + (["make_versioned"] if can_edit else [])))
             else:
                 raise ValueError(f"Unknown item type: {itm}")
 
@@ -195,12 +249,12 @@ class PagesHelper:
         upload_permission = check_upload_permission(ses)
         # If no header found (None), default to allow for backward compatibility
         has_upload_permission = upload_permission is not False
-        can_upload = (cur_folder.user_id == ses.user.id or ses.is_admin) and has_upload_permission
+        can_upload = can_edit and has_upload_permission
 
         folder_listing = clap.PageItemFolderListing(
             items = listing_items,
-            allow_reordering = True,
-            popup_actions = [] if is_vset else ["new_folder"],   # version sets can't hold subfolders
+            allow_reordering = can_edit,
+            popup_actions = [] if (is_vset or not can_edit) else ["new_folder"],   # version sets can't hold subfolders
             listing_data = listing_data,
             allow_upload = can_upload,
             media_file_added_action = "on_media_file_added")
@@ -208,69 +262,33 @@ class PagesHelper:
         pg_items = []
         pg_items.append(clap.PageItem(folder_listing=folder_listing))
         if len(folder_listing.items) == 0:
-            if can_upload:
-                pg_items.append(clap.PageItem(html=_("<p style='margin-top: 1em;'><i class='far fa-circle-question text-blue-400'></i> Use the drop zone to <strong>upload media files</strong>, or right-click on the empty space above to <strong>create a folder</strong>.</p>")))
-                pg_items.append(clap.PageItem(html=_("<p>After that, drag items to <strong>reorder</strong>, or drop them <strong>into folders</strong>. Hold shift to multi-select.</p>")))
+            empty = _("Drop videos here or use Upload.") if can_upload else _("This folder is empty.")
+            pg_items.append(clap.PageItem(html=f'<p class="empty-note">{html_escape(empty)}</p>'))
 
         return pg_items
 
 
-def _make_breadcrumbs_html(folder_path: list[DbFolder], cur_user_id: str, user_root_folder_id: int) -> str:
+def _folder_meta(videos: int, folders: int) -> str:
+    """Short folder summary for the page header, e.g. "3 videos · 2 folders"."""
+    parts = []
+    if videos:
+        parts.append(ngettext("{n} video", "{n} videos", videos).format(n=videos))
+    if folders:
+        parts.append(ngettext("{n} folder", "{n} folders", folders).format(n=folders))
+    return " · ".join(parts)
+
+
+def make_breadcrumbs(folder_path: list[DbFolder], user_root_folder_id: int) -> list[dict]:
     """
-    Generate HTML breadcrumb navigation from folder path.
-
-    Returns a styled breadcrumb trail with clickable links for all folders
-    except the current one. Shows shared folder indicators and handles
-    the home folder specially.
-
-    Args:
-        folder_path: List of folders from root to current folder
-        cur_user_id: ID of current user to identify shared folders
-
-    Returns:
-        HTML string with breadcrumb navigation in <h3> tags
+    Folder path from the top to the current folder as [{"id": int, "title": str}], for the client header.
+    The user's own root folder is labelled as "My folders".
     """
-    if not folder_path:
-        return f"<h3>{_('Root folder')}</h3>"   # Fallback, should not happen in normal operation
-
-    def _get_folder_display_title(folder: DbFolder, cur_user_id: str) -> str:
-        # Indicate shared folders with user ID in brackets
-        if folder.user_id != cur_user_id:
-            return f"🔗 {folder.title} [{folder.user_id}]"
-
-        # If it's the user's root folder, show "Home"
+    crumbs = []
+    for folder in folder_path:
         if folder.id == user_root_folder_id:
-            # TRANSLATORS: breadcrumb label for the user's own home folder (not "house")
-            return pgettext("folder", "Home")
-
-        return folder.title or pgettext("folder", "UNNAMED")
-
-
-    def _create_folder_link(folder_id: int, title: str) -> str:
-        # Create a clickable HTML link for a folder in breadcrumbs.
-        escaped_title = html_escape(title)
-        args_json = json.dumps({'id': folder_id}).replace('"', "'")
-        return (
-            f'<a style="text-decoration: underline;" '
-            f'href="javascript:clapshot.callOrganizer(\'open_folder\', {args_json});">'
-            f'{escaped_title}</a>'
-        )
-
-
-    # Build breadcrumb items with titles and shared folder detection
-    breadcrumb_items = [(folder.id, _get_folder_display_title(folder, cur_user_id)) for folder in folder_path]
-
-    # Generate HTML for breadcrumb trail
-    breadcrumb_links = []
-
-    # All items except last as clickable links
-    for folder_id, title in breadcrumb_items[:-1]:
-        link_html = _create_folder_link(folder_id, title)
-        breadcrumb_links.append(link_html)
-
-    # Last item in bold and non-clickable (current folder)
-    if breadcrumb_items:
-        _unused, current_title = breadcrumb_items[-1]
-        breadcrumb_links.append(f"<strong>{html_escape(current_title)}</strong>")
-
-    return f"<h3>{' ▶ '.join(breadcrumb_links)}</h3>"
+            # TRANSLATORS: breadcrumb label for the user's own top-level folder
+            title = pgettext("folder", "Home")
+        else:
+            title = folder.title or pgettext("folder", "UNNAMED")
+        crumbs.append({"id": folder.id, "title": title})
+    return crumbs

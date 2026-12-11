@@ -21,7 +21,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@clapshot_protobuf/*": ["../protobuf/libs/*"]
+      "@clapshot_protobuf/*": ["../protobuf/libs/*"],
+      "@lucide/svelte/icons/*": ["node_modules/@lucide/svelte/dist/icons/*.svelte.d.ts"]
     }
   },
   "include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.js", "src/**/*.svelte"],

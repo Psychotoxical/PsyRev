@@ -179,4 +179,35 @@ ALL_MIGRATIONS: list[MigrationEntry] = [
                     REFERENCES media_files(id) ON UPDATE CASCADE ON DELETE SET NULL;
                 '''),
     ),
+
+    MigrationEntry(
+        metadata = org.Migration(
+            uuid="psyrev_folder_grants_2026-12-11_1200",
+            version="0005_folder_grants",
+            dependencies=[
+                org.MigrationDependency(
+                    name="clapshot.server",
+                    min_ver="20240522163000",
+                    max_ver="20240602173200"
+                ),
+                org.MigrationDependency(
+                    name="clapshot.organizer.basic_folders",
+                    min_ver="0004_add_version_sets",
+                    max_ver="0004_add_version_sets"
+                )
+            ],
+            description="Per-account read access to folders (shared with named users)"
+        ),
+        up_sql= dedent('''
+                CREATE TABLE bf_folder_grants (
+                    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    folder_id INTEGER NOT NULL REFERENCES bf_folders(id) ON UPDATE CASCADE ON DELETE CASCADE,
+                    user_id VARCHAR(255) NOT NULL REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE,
+                    created DATETIME DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
+                    UNIQUE (folder_id, user_id)
+                );
+
+                CREATE INDEX bf_folder_grants_user_id ON bf_folder_grants(user_id);
+                '''),
+    ),
 ]

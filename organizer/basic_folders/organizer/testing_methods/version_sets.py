@@ -614,19 +614,22 @@ async def org_test__version_set__breadcrumb_shows_current_folder_name(oi: organi
     sub = await oi.folders_helper.create_folder(oi.db_new_session(), ses, root_fld, "SomeFolder")
     await _create_test_media_in_folder(oi, ses, sub, 1)
 
-    # Normal subfolder: "Home ▶ **SomeFolder**".
+    def _crumbs(page) -> list[dict]:
+        fl = next(pi.folder_listing for pi in page.page_items if pi.folder_listing)
+        return json.loads(fl.listing_data["breadcrumbs"])
+
+    # Normal subfolder: Home > SomeFolder
     page = await oi.pages_helper.construct_navi_page(ses, json.dumps([root_fld.id, sub.id]))
-    bc = page.page_items[0].html
-    assert "<strong>SomeFolder</strong>" in bc, f"terminal crumb should be the folder name, got: {bc}"
-    assert "<strong>Home</strong>" not in bc, f"terminal crumb must not be 'Home', got: {bc}"
-    assert ">Home</a>" in bc, f"the root crumb should be a clickable 'Home' link, got: {bc}"
+    bc = _crumbs(page)
+    assert bc[-1] == {"id": sub.id, "title": "SomeFolder"}, f"terminal crumb should be the folder name, got: {bc}"
+    assert bc[0] == {"id": root_fld.id, "title": "Home"}, f"the root crumb should be 'Home', got: {bc}"
+    assert page.page_title == "SomeFolder"
 
     # Version-set manage view: terminal crumb is the set's title.
     vset, _ = await _make_version_set(oi, ses, root_fld, 2)
     page = await oi.pages_helper.construct_navi_page(ses, json.dumps([root_fld.id, vset.id]))
-    bc = page.page_items[0].html
-    assert f"<strong>{vset.title}</strong>" in bc, f"version-set terminal crumb should be the set title, got: {bc}"
-    assert "<strong>Home</strong>" not in bc, f"terminal crumb must not be 'Home', got: {bc}"
+    bc = _crumbs(page)
+    assert bc[-1]["title"] == vset.title, f"version-set terminal crumb should be the set title, got: {bc}"
     print("breadcrumb_shows_current_folder_name OK")
 
 

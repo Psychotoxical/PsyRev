@@ -203,7 +203,7 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
     it('should render main video container', () => {
       render(VideoPlayer, { props: { src: 'test-video.mp4' } });
 
-      expect(screen.getByRole('main')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Video player' })).toBeInTheDocument();
     });
 
     it('should render video element', () => {
@@ -488,7 +488,7 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
       
       // Should show formatted duration (120 seconds = 2 minutes)
       // The exact format depends on the format_tc function, but should not be NaN or empty
-      const durationDisplay = document.querySelector('span.flex-0.text-lg');
+      const durationDisplay = screen.getByTestId('duration');
       expect(durationDisplay).toBeInTheDocument();
       expect(durationDisplay?.textContent).not.toBe('');
       expect(durationDisplay?.textContent).not.toContain('NaN');
@@ -715,7 +715,7 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
         // Loop region should be positioned at:
         // left: 30/120 * 100 = 25%
         // width: (90-30)/120 * 100 = 50%
-        const loopRegion = document.querySelector('.border-amber-600');
+        const loopRegion = document.querySelector('[data-testid="loop-region"]');
         // The element may or may not be present depending on reactive conditions
         // but the calculation should not throw errors
       }).not.toThrow();
@@ -725,7 +725,7 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
       render(VideoPlayer, { props: { src: 'test-video.mp4' } });
       
       // Find the duration display element
-      const durationDisplay = document.querySelector('span.flex-0.text-lg');
+      const durationDisplay = screen.getByTestId('duration');
       expect(durationDisplay).toBeInTheDocument();
       
       const displayText = durationDisplay?.textContent;
@@ -1028,7 +1028,7 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
       const { container } = render(VideoPlayer, { props: { src: 'test-video.mp4' } });
       
       // Find the main VideoPlayer container to dispatch events on
-      const videoPlayerMain = container.querySelector('[role="main"]') as HTMLElement;
+      const videoPlayerMain = container.querySelector('[role="region"]') as HTMLElement;
       
       expect(() => {
         // Test spacebar for play/pause
@@ -1047,7 +1047,7 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
     it('should handle loop point setting shortcuts', () => {
       const { container } = render(VideoPlayer, { props: { src: 'test-video.mp4' } });
       
-      const videoPlayerMain = container.querySelector('[role="main"]') as HTMLElement;
+      const videoPlayerMain = container.querySelector('[role="region"]') as HTMLElement;
       
       expect(() => {
         // Test 'i' key for loop in point
@@ -1481,7 +1481,7 @@ describe('VideoPlayer.svelte - Elementary Tests', () => {
 
         // STEP 8: Navigate using keyboard shortcuts
         // User uses keyboard to fine-tune position
-        const videoPlayerMain = document.querySelector('[role="main"]') as HTMLElement;
+        const videoPlayerMain = document.querySelector('[role="region"]') as HTMLElement;
         
         expect(() => {
           // Step forward one frame

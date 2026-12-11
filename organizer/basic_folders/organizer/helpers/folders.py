@@ -19,6 +19,10 @@ from organizer.database.models import DbFolder, DbFolderItems, DbMediaFile, DbSh
 from organizer.database.operations import db_get_or_create_user_root_folder
 from organizer.helpers import media_type_to_vis_icon
 from .l10n import _, pgettext
+from .grants import covering_grant_folder, folder_ancestor_ids
+
+# Returned by check_shared_folder_access() when access comes from a per-account grant, not a link
+GRANT_ACCESS = "grant"
 
 # Cookie name for tracking the shared folder entry point
 SHARED_FOLDER_TOKEN_COOKIE_NAME = "shared_folder_token"
@@ -57,6 +61,10 @@ class FoldersHelper:
 
             if folder.user_id == ses.user.id or ses.is_admin:
                 return None  # User already has natural access
+
+            # Per-account grant on this folder or one of its ancestors
+            if covering_grant_folder(dbs, folder_id, ses.user.id) is not None:
+                return GRANT_ACCESS
 
             # Check for shared access via cookie
             share_token = ses.cookies.get(SHARED_FOLDER_TOKEN_COOKIE_NAME)
@@ -177,7 +185,23 @@ class FoldersHelper:
                                 self.log.debug(f"User's root folder ({user_root_folder.id}) not in path, adding it to the start.")
                                 path_folders.insert(0, user_root_folder)
 
-                            return path_folders, user_root_folder
+                            if path_folders[0].user_id == ses.user.id or ses.is_admin:
+                                return path_folders, user_root_folder
+
+                            # Someone else's folder: a grant rebuilds the path from the granted folder down,
+                            # so the trail never shows the owner's folders above it.
+                            cur_id = path_folders[-1].id
+                            if (grant_root := covering_grant_folder(dbs, cur_id, ses.user.id)) is not None:
+                                chain = folder_ancestor_ids(dbs, cur_id)
+                                chain = chain[chain.index(grant_root):]
+                                by_id = {f.id: f for f in dbs.query(DbFolder).filter(DbFolder.id.in_(chain)).all()}
+                                return [by_id[i] for i in chain], user_root_folder
+
+                            if await self.check_shared_folder_access(cur_id, ses):
+                                return path_folders, user_root_folder
+
+                            self.log.warning("No access to the folder in folder_path cookie. Clearing it.")
+                            await self._clear_path_cookie(ses)
                         else:
                             self.log.warning("Mixed ownership in folder path. Clearing path cookie.")
                             await self._clear_path_cookie(ses)
@@ -377,6 +401,7 @@ class FoldersHelper:
         # Customize popup actions based on ownership and sharing status
         folder_actions = popup_actions.copy()
         if is_owner:
+            folder_actions.append("popup_share_accounts")
             if is_shared:
                 folder_actions.append("revoke_share")
                 folder_actions.append("copy_shared_link")
@@ -494,9 +519,10 @@ class FoldersHelper:
                 if f.is_version_set:
                     member_ids = [r.media_file_id for r in dbs.query(DbFolderItems).filter(
                         DbFolderItems.folder_id == f.id, DbFolderItems.media_file_id.isnot(None)
-                    ).order_by(DbFolderItems.sort_order).all()]
+                    ).order_by(DbFolderItems.sort_order).all() if r.media_file_id is not None]
                     if member_ids:
-                        vset_active_id[f.id] = f.active_media_file_id if f.active_media_file_id in member_ids else member_ids[0]
+                        active = f.active_media_file_id
+                        vset_active_id[f.id] = active if active is not None and active in member_ids else member_ids[0]
 
         # One batched lookup for direct media + each version set's active version.
         wanted_ids = [v.id for v in media_files] + list(vset_active_id.values())

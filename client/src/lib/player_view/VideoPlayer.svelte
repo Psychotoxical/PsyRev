@@ -780,6 +780,7 @@ function handlePinClick(id: string) {
 				src="{src}"
 				crossOrigin="anonymous"
 				preload="auto"
+				playsinline
 				class="h-full w-full"
 				style="opacity: {$videoIsReady ? 1.0 : 0}; transition-opacity: 1.0s;"
 				bind:this={videoElem}

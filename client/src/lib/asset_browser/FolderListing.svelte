@@ -263,7 +263,8 @@ function handleClick(e: MouseEvent, item: VideoListDefItem) {
     e.stopPropagation();
     if (isDragging || Date.now() < suppressClickUntil) return;
     const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-    if (e.button !== 0 || e.shiftKey || e.altKey || (isMac ? e.metaKey : e.ctrlKey) || (isMac && e.ctrlKey)) return;
+    // After a tap, svelte-dnd-action dispatches a plain `Event("click")`, which has no `button`.
+    if ((e.button ?? 0) !== 0 || e.shiftKey || e.altKey || (isMac ? e.metaKey : e.ctrlKey) || (isMac && e.ctrlKey)) return;
     $selectedTiles = {};
     dispatchOpenItem(item.id);
 }
@@ -377,6 +378,8 @@ function enterKeyInterceptor(node: HTMLElement) {
             items, dragDisabled,
             transformDraggedElement,
             centreDraggedOnCursor: true,
+            // Touch: a drag needs a long press, so swipes scroll and taps (often >80 ms) open the item.
+            delayTouchStart: 400,
             dropTargetClasses: ['activeDropTarget'],
             dropTargetStyle: {},
             }}"

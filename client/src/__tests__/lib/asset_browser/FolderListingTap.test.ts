@@ -14,8 +14,9 @@ vi.mock('@/lib/asset_browser/ScrubbableVideoThumb.svelte', () => ({
         $set: vi.fn(), $on: vi.fn(), $destroy: vi.fn(),
     })),
 }));
+const dndOptions: any[] = [];
 vi.mock('svelte-dnd-action', () => ({
-    dndzone: () => ({ update() {}, destroy() {} }),
+    dndzone: (_node: HTMLElement, opts: any) => { dndOptions.push(opts); return { update() {}, destroy() {} }; },
     TRIGGERS: {}, SOURCES: {}, SHADOW_ITEM_MARKER_PROPERTY_NAME: Symbol('shadow'),
 }));
 
@@ -77,5 +78,24 @@ describe('FolderListing single tap', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'More' }));
         expect(onopenitem).not.toHaveBeenCalled();
         expect(popup.textContent).toContain('Rename');
+    });
+});
+
+describe('FolderListing on touch screens', () => {
+    it('opens an item from the plain click event the drag library sends after a tap', async () => {
+        // svelte-dnd-action cancels the native click of a touch and dispatches `new Event("click")`
+        // on touchend instead: no MouseEvent, so there is no `button` property.
+        const onopenitem = vi.fn();
+        render(FolderListing, { props: { listingData: {}, items: makeItems(), onopenitem } });
+        const tile = screen.getByRole('listitem', { name: /Rough cut/ });
+        const inner = tile.firstElementChild ?? tile;
+        inner.dispatchEvent(new Event('click', { bubbles: true, cancelable: true }));
+        expect(onopenitem).toHaveBeenCalledOnce();
+    });
+
+    it('lets a touch scroll the page unless the finger is held, so a tap is not a drag', () => {
+        dndOptions.length = 0;
+        render(FolderListing, { props: { listingData: {}, items: makeItems(), dragDisabled: false } });
+        expect(dndOptions.at(-1).delayTouchStart).toBeGreaterThanOrEqual(300);
     });
 });

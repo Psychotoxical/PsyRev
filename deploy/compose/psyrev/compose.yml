@@ -22,7 +22,7 @@ services:
     build: { context: ../../.., dockerfile: Dockerfile.auth }
     depends_on:
       config-check: { condition: service_completed_successfully }
-    command: ["user", "add", "admin", "--if-missing", "--password-env", "CLAPSHOT_INITIAL_ADMIN_PASSWORD", "--random"]
+    command: ["user", "add", "admin", "--if-no-admin", "--password-env", "CLAPSHOT_INITIAL_ADMIN_PASSWORD", "--random"]
     environment:
       CLAPSHOT_INITIAL_ADMIN_PASSWORD: "${CLAPSHOT_INITIAL_ADMIN_PASSWORD:-}"
     volumes:

@@ -29,7 +29,9 @@
 import { derived, writable, get } from 'svelte/store';
 import de from './locales/de.json';
 
-const STORAGE_KEY = 'clapshot_locale';  // kept so existing installs keep their choice
+// Holds only a language the user picked under Account. The previous key also held automatic
+// picks, which then outranked the device language for good, so it is no longer read.
+const STORAGE_KEY = 'psyrev_locale';
 const CTX_GLUE = '\u0004';  // gettext's msgctxt<->msgid separator
 
 // Compiled catalogs: { "<msgid>" | "<ctx><msgid>": "translation" }.
@@ -78,18 +80,25 @@ function lookup(loc: string, msgid: string, ctx?: string): string {
 export const t = derived(locale, ($loc) =>
     (msgid: string, opts?: TOptions) => interpolate(lookup($loc, msgid, opts?.context), opts));
 
+/** Apply a language for this page load without remembering it. */
 export function setLocale(lang: string) {
     const normalized = SUPPORTED_LOCALES.includes(lang) ? lang : 'en';
     locale.set(normalized);
-    localStorage.setItem(STORAGE_KEY, normalized);
     if (typeof document !== 'undefined') {
         document.documentElement.lang = normalized;
     }
 }
 
+/** Apply and remember a language the user picked; it then wins over the device language. */
+export function chooseLocale(lang: string) {
+    setLocale(lang);
+    localStorage.setItem(STORAGE_KEY, get(locale));
+}
+
 export function initLocale(configDefault?: string | null, allowed?: string[] | null) {
     const stored = localStorage.getItem(STORAGE_KEY);
-    const browser = typeof navigator !== 'undefined' ? navigator.language : 'en';
+    const browser = typeof navigator === 'undefined' ? [] :
+        (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
     const normalizedAllowed = allowed && allowed.length > 0 ? allowed : SUPPORTED_LOCALES;
 
     // Check candidates in priority order: stored > configDefault > browser
@@ -104,7 +113,7 @@ export function initLocale(configDefault?: string | null, allowed?: string[] | n
     const selected =
         checkMatch(stored) ??
         checkMatch(configDefault) ??
-        checkMatch(browser) ??
+        browser.map(checkMatch).find((m) => m !== null) ??
         normalizedAllowed[0];
 
     setLocale(selected);

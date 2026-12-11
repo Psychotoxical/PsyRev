@@ -3,7 +3,12 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
-import { locale, setLocale, initLocale, t, availableLocales, SUPPORTED_LOCALES } from '@/i18n';
+import { locale, setLocale, chooseLocale, initLocale, t, availableLocales, SUPPORTED_LOCALES } from '@/i18n';
+
+function setBrowser(language: string, languages: string[]) {
+    Object.defineProperty(window.navigator, 'language', { writable: true, configurable: true, value: language });
+    Object.defineProperty(window.navigator, 'languages', { writable: true, configurable: true, value: languages });
+}
 
 describe('i18n', () => {
     beforeEach(() => {
@@ -28,9 +33,15 @@ describe('i18n', () => {
             expect(get(locale)).toBe('en');
         });
 
-        it('should persist locale to localStorage', () => {
+        it('does not store an automatic choice', () => {
             setLocale('de');
-            expect(localStorage.getItem('clapshot_locale')).toBe('de');
+            expect(localStorage.getItem('psyrev_locale')).toBeNull();
+        });
+
+        it('stores the language the user picks', () => {
+            chooseLocale('de');
+            expect(get(locale)).toBe('de');
+            expect(localStorage.getItem('psyrev_locale')).toBe('de');
         });
 
         it('should set document.documentElement.lang', () => {
@@ -52,7 +63,7 @@ describe('i18n', () => {
 
     describe('initLocale', () => {
         it('should use stored locale when available', () => {
-            localStorage.setItem('clapshot_locale', 'de');
+            localStorage.setItem('psyrev_locale', 'de');
             initLocale('en', ['en', 'de']);
             expect(get(locale)).toBe('de');
         });
@@ -63,30 +74,20 @@ describe('i18n', () => {
         });
 
         it('should fall back to browser language when no stored or config default', () => {
-            // Mock navigator.language
-            Object.defineProperty(window.navigator, 'language', {
-                writable: true,
-                configurable: true,
-                value: 'de-AT'
-            });
+            setBrowser('de-AT', ['de-AT']);
 
             initLocale(null, ['en', 'de']);
             expect(get(locale)).toBe('de');
         });
 
         it('should respect allowed locales list', () => {
-            localStorage.setItem('clapshot_locale', 'de');
+            localStorage.setItem('psyrev_locale', 'de');
             initLocale(null, ['en']); // Only allow 'en'
             expect(get(locale)).toBe('en'); // Should fall back since 'de' not allowed
         });
 
         it('should use first allowed locale as ultimate fallback', () => {
-            // Mock browser language to something that doesn't match any allowed locale
-            Object.defineProperty(window.navigator, 'language', {
-                writable: true,
-                configurable: true,
-                value: 'ab-CD'
-            });
+            setBrowser('ab-CD', ['ab-CD']);
 
             // Use 'de' as the first locale to ensure we're actually picking the first one,
             // not just defaulting to English
@@ -95,14 +96,33 @@ describe('i18n', () => {
         });
 
         it('should handle browser language with region codes', () => {
-            Object.defineProperty(window.navigator, 'language', {
-                writable: true,
-                configurable: true,
-                value: 'de-DE'
-            });
+            setBrowser('de-DE', ['de-DE']);
 
             initLocale(null, ['en', 'de']);
             expect(get(locale)).toBe('de'); // Should match 'de' from 'de-DE'
+        });
+
+        it('follows the device language on every start until the user picks one', () => {
+            setBrowser('en-US', ['en-US']);
+            initLocale(null, ['en', 'de']);
+            expect(get(locale)).toBe('en');
+
+            setBrowser('de-DE', ['de-DE']);
+            initLocale(null, ['en', 'de']);
+            expect(get(locale)).toBe('de');
+        });
+
+        it('ignores a language the old client stored by itself', () => {
+            localStorage.setItem('clapshot_locale', 'en');
+            setBrowser('de-DE', ['de-DE']);
+            initLocale(null, ['en', 'de']);
+            expect(get(locale)).toBe('de');
+        });
+
+        it('takes the first supported language from the preference list', () => {
+            setBrowser('fr-FR', ['fr-FR', 'de-DE', 'en-US']);
+            initLocale(null, ['en', 'de']);
+            expect(get(locale)).toBe('de');
         });
     });
 

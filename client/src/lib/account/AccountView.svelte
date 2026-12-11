@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
 import LogOut from '@lucide/svelte/icons/log-out';
-import { t, availableLocales, locale, setLocale } from '@/i18n';
+import { t, availableLocales, locale, chooseLocale } from '@/i18n';
 import { clientConfig } from '@/stores';
 import { APP_NAME, SLOGAN } from '@/lib/brand';
 
@@ -17,7 +17,7 @@ let logoutUrl = $derived($clientConfig?.logout_url || '/htwicket/logout');
 const version = process.env.CLAPSHOT_CLIENT_VERSION ?? '';
 
 function onLocaleChange(e: Event) {
-    setLocale((e.target as HTMLSelectElement).value);
+    chooseLocale((e.target as HTMLSelectElement).value);
 }
 </script>
 

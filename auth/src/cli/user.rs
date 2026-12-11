@@ -21,6 +21,10 @@ pub enum UserAction {
         /// No-op (exit 0) if the user already exists — idempotent bootstrap for containers
         #[arg(long)]
         if_missing: bool,
+        /// No-op (exit 0) if any account is already an admin (by `[superadmins].expr`) — creates
+        /// the first admin of a fresh instance only, also after that admin was renamed
+        #[arg(long)]
+        if_no_admin: bool,
     },
     /// Set password; stdin/tty, --random, or --password-env VAR
     Passwd {
@@ -43,6 +47,22 @@ pub enum UserAction {
     },
 }
 
+/// The first account (with a password) that `[superadmins].expr` makes an admin, if any.
+fn first_admin(cfg: &Config, db: &UserDb) -> anyhow::Result<Option<String>> {
+    let expr = crate::cel::compile(&cfg.superadmins.expr, crate::config::FieldType::Bool)
+        .map_err(|e| anyhow::anyhow!("superadmins.expr: {e}"))?;
+    Ok(db
+        .users
+        .iter()
+        .filter(|(_, u)| u.hash.is_some())
+        .find(|(n, u)| {
+            crate::cel::context(&u.fields, n)
+                .map(|ctx| crate::cel::eval_bool(&expr, &ctx))
+                .unwrap_or(false)
+        })
+        .map(|(n, _)| n.clone()))
+}
+
 /// Offline user management against the state files (under the shared flock). Works even when
 /// header/claim CEL is broken — the recovery path — since CEL is only compiled by `serve`.
 pub fn run(cfg: Config, action: UserAction) -> anyhow::Result<()> {
@@ -54,8 +74,15 @@ pub fn run(cfg: Config, action: UserAction) -> anyhow::Result<()> {
             random,
             password_env,
             if_missing,
+            if_no_admin,
         } => {
             require_valid(&name)?;
+            if if_no_admin {
+                if let Some(existing) = first_admin(&cfg, &db)? {
+                    println!("admin `{existing}` already exists — not adding `{name}`");
+                    return Ok(());
+                }
+            }
             if db.users.get(&name).is_some_and(|u| u.hash.is_some()) {
                 if if_missing {
                     println!("user `{name}` already exists — leaving unchanged");

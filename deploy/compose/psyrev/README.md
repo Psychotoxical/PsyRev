@@ -11,7 +11,8 @@ docker compose up -d --build
 
 Open <http://127.0.0.1:8080/> and sign in as `admin`. The password is in the
 `htwicket-init` log (`docker compose logs htwicket-init`) unless you set
-`CLAPSHOT_INITIAL_ADMIN_PASSWORD`.
+`CLAPSHOT_INITIAL_ADMIN_PASSWORD`. The `admin` account is created only while the
+instance has no admin at all, so renaming it later is safe.
 
 Create further accounts in the app under **Users**. Share a folder with an account
 from the folder's **Share** button; that account then sees it under **Shared with me**.
